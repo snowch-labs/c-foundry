@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "notices": ["LICENSE.txt", "shell/header-controls.LICENSE.txt", "manuals/NOTICE.md"],
+ "notices": ["LICENSE.txt", "shell/header-controls.LICENSE.txt", "manuals/NOTICE.md", "shell/README.txt"],
  "manual_sets": {"manuals": "site/manuals/checksums.json"},
  "files": {
   "LICENSE.txt": {"licence": "MIT", "origin": "licence-text", "note": "The course's own licence, the same text as LICENSE (build.py preflight)"},
@@ -19,15 +19,15 @@
   "course-files.json": {"licence": "MIT", "origin": "generated", "inputs": ["build.py"]},
   "runtime.json": {"licence": "MIT", "origin": "course", "note": "The runtime pin, copied unchanged from the repository root. It names runtime-linux's release; the course serves none of the runtime"},
   "shell/": {"licence": "MIT", "origin": "upstream",
-             "upstream": {"name": "course-and-lab-shared app shell (@lab-platform/shell 0.1.0)", "revision": "a5c4d26ee105d5709aac52c100dde83e6c2b6988",
-                          "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/a5c4d26ee105d5709aac52c100dde83e6c2b6988/platform/shell/src"},
+             "upstream": {"name": "course-and-lab-shared app shell (@lab-platform/shell 0.1.0)", "revision": "f5872ec01cd70eba0784598d1ecb4143b902467d",
+                          "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d/platform/shell/src"},
              "note": "Copied unchanged by shell_import.py; shell.sha256 pins each copy"},
   "shell/header-controls.mjs": {"licence": "MIT AND Apache-2.0", "origin": "upstream", "sha256": "2f0e10abf2bdc22aa09919ab6886c4de3383957d7574c4d13b82efc5ddb4cf44",
-             "upstream": {"name": "course-and-lab-shared app shell (@lab-platform/shell 0.1.0)", "revision": "a5c4d26ee105d5709aac52c100dde83e6c2b6988",
-                          "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/a5c4d26ee105d5709aac52c100dde83e6c2b6988/platform/shell/src"},
+             "upstream": {"name": "course-and-lab-shared app shell (@lab-platform/shell 0.1.0)", "revision": "f5872ec01cd70eba0784598d1ecb4143b902467d",
+                          "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d/platform/shell/src"},
              "note": "Shell code under MIT, with the path data of Material Symbols Rounded icons (c) Google under Apache-2.0; the licence text is header-controls.LICENSE.txt beside it"},
   "shell/header-controls.LICENSE.txt": {"licence": "Apache-2.0", "origin": "licence-text"},
-  "shell/README.txt": {"licence": "MIT", "origin": "course", "note": "The course's notice for the shell copies; shell_import.py writes its revision and icon list"},
+  "shell/README.txt": {"licence": "MIT", "origin": "licence-text", "note": "The course's notice for the shell copies; shell_import.py writes its revision and icon list"},
   "manuals/pages.json": {"licence": "MIT", "origin": "course", "note": "The manual set's page list and where each licence was read, input to shared's platform/manuals"},
   "manuals/packages.lock": {"licence": "MIT", "origin": "generated", "inputs": ["manual_set.py", "site/manuals/pages.json"], "note": "The Debian packages of the set, pinned by version and SHA-256 by shared's platform/manuals"},
   "manuals/checksums.json": {"licence": "MIT", "origin": "generated", "inputs": ["manual_set.py", "site/manuals/pages.json", "site/manuals/packages.lock"], "note": "The SHA-256 of every file of the set, written by shared's platform/manuals"}
