@@ -44,12 +44,16 @@ console.log(JSON.stringify(cases.map(({spec, source}) => {
 '''
 
 
-def refused(cases):
-    reply = subprocess.run([shutil.which('node'), '--input-type=module', '-e', SCRIPT], cwd=ROOT, capture_output=True,
-                           text=True, input=json.dumps(cases), timeout=120)
-    if reply.returncode:
-        raise AssertionError(reply.stderr)
-    return json.loads(reply.stdout)
+def refused(cases, piece=2000):
+    """In pieces: Node reads each as one text, and that has a largest length."""
+    found = []
+    for start in range(0, len(cases), piece):
+        reply = subprocess.run([shutil.which('node'), '--input-type=module', '-e', SCRIPT], cwd=ROOT, capture_output=True,
+                               text=True, input=json.dumps(cases[start:start + piece]), timeout=120)
+        if reply.returncode:
+            raise AssertionError(reply.stderr)
+        found += json.loads(reply.stdout)
+    return found
 
 
 def edited(source, replace):

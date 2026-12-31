@@ -7,16 +7,16 @@
 <title>Chapter 35 task: change a program you did not write · Chapter 35 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=80c9e40bb113">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=80c9e40bb113">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=80c9e40bb113">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=80c9e40bb113">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=80c9e40bb113">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=80c9e40bb113">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=80c9e40bb113">
-<link rel="stylesheet" href="../../../c-foundry.css?v=80c9e40bb113">
-<script src="../../../theme.js?v=80c9e40bb113"></script>
-<script type="module" src="../../../app.mjs?v=80c9e40bb113"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4140103450be">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4140103450be">
+<script src="../../../theme.js?v=4140103450be"></script>
+<script type="module" src="../../../app.mjs?v=4140103450be"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 35: Testing and finishing</a> <span>Chapter task</span></p>
@@ -2014,8 +2014,11 @@ Pages read: 3
 1954
 1955
 1956
-1957</pre>
-<textarea id="code-finish-database-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="1957" aria-describedby="position-finish-database-task">#file main.c
+1957
+1958
+1959
+1960</pre>
+<textarea id="code-finish-database-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="1960" aria-describedby="position-finish-database-task">#file main.c
 #include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 #include &quot;club.h&quot;
@@ -3565,7 +3568,10 @@ enum status fill(struct club *c,
 }
 
 int begin(struct club *c) {
-    if (c-&gt;open) {
+    // No file is open, so nothing
+    // could be kept
+    if (c-&gt;open ||
+        c-&gt;name[0] == &#x27;\0&#x27;) {
         return 0;
     }
     c-&gt;before = c-&gt;t;
@@ -3986,7 +3992,7 @@ void test(int n) {
 <pre class="output" data-output tabindex="0" aria-labelledby="output-finish-database-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="51,477,1505-1510,1734,1809,1837"><p>In place of line 50 of main.c:</p>
+<template data-answer data-answer-lines="51,477,1505-1510,1737,1812,1840"><p>In place of line 50 of main.c:</p>
 <pre class="code-block">        s = change(c, OUT, &amp;w-&gt;row);
     } else if (w-&gt;what == CHANGE) {
         s = new_age(c, &amp;w-&gt;row);</pre>

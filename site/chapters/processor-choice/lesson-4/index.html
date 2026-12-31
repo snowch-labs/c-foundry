@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>37.4 Levels, servers and virtual machines · Chapter 37 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4140103450be">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4140103450be">
+<script src="../../../theme.js?v=4140103450be"></script>
+<script type="module" src="../../../app.mjs?v=4140103450be"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 37: One program, several processors</a> <span>Lesson 4 of 6</span></p>
+<article id="lesson-4" data-lesson="processor-choice-4" data-compiler="gcc" data-needs="simd" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">37.4 Levels, servers and virtual machines</h1>
+<div class="intro">
+<p>Asking for each name alone is tedious, so the names were put into four levels, x86-64-v1 to x86-64-v4. Each level has everything of the level below. Level 2 adds SSE4.2, level 3 adds AVX2, and level 4 adds AVX-512.</p>
+<p>Companies often run many virtual machines on a group of servers, and move a running machine from one server to another. A program that has found AVX-512 at its start would then fail on a server without it. So the group can be set to show every virtual machine only the instructions that all its servers have. common, in servers.c, works out that level.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-processor-choice-4">main.c<span class="visually-hidden"> for lesson 37.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 37.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48</pre>
+<textarea id="code-processor-choice-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="48" aria-describedby="position-processor-choice-4">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;servers.h&quot;
+
+int main(void) {
+    struct server s[3] = {
+        {&quot;new&quot;, 4}, {&quot;old&quot;, 2},
+        {&quot;middle&quot;, 3}};
+    int level = common(s, 3);
+    printf(&quot;Level %d\n&quot;, level);
+    printf(&quot;%d at once\n&quot;,
+           lanes(level));
+    return 0;
+}
+
+#file servers.h
+// A server, and the level of its
+// processor, from 1 to 4
+struct server {
+    char *name;
+    int level;
+};
+
+int common(struct server *s,
+           int n);
+int lanes(int level);
+
+#file servers.c
+#include &quot;servers.h&quot;
+
+// The level that all n servers have
+int common(struct server *s,
+           int n) {
+    int level = s[0].level;
+    for (int i = 1; i &lt; n; i++) {
+        if (s[i].level &lt; level) {
+            level = s[i].level;
+        }
+    }
+    return level;
+}
+
+// int values in one step, at each
+// level
+int lanes(int level) {
+    int n[5] = {0, 4, 4, 8, 16};
+    return n[level];
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-processor-choice-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-processor-choice-4" data-predict data-answer="A" data-answer-text="Level 2
+4 at once">
+<p><span class="lesson-question" id="question-processor-choice-4">What does the program show for servers of level 4, 2 and 3?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-processor-choice-4">
+<label class="lesson-choice"><input type="radio" name="predict-processor-choice-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Level 2
+4 at once</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-processor-choice-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Level 4
+16 at once</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-processor-choice-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Level 3
+8 at once</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The oldest server decides. At level 2 there is no AVX2, so a step has 4 lanes.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The virtual machine may run on the new server now. But it can be moved to the old one, where instructions of level 4 do not exist.</template>
+<template data-feedback="C"><strong>You chose C.</strong> 3 is the middle of the three. A program that uses AVX2 fails on the server of level 2.</template>
+<template data-feedback=""><strong>Answer: level 2.</strong> Only level 2 and below is on all three servers.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which server decides?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 37.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-processor-choice-4">Output<span class="visually-hidden"> of lesson 37.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-processor-choice-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>Level 2
+4 at once</pre>
+<div class="table-box"><table><caption>The four levels</caption><thead><tr><th scope="col">Level</th><th scope="col">New in it</th><th scope="col">int values at once</th></tr></thead><tbody><tr><td>x86-64-v1</td><td>SSE2: every 64-bit processor from Intel or AMD</td><td>4</td></tr>
+<tr><td>x86-64-v2</td><td>SSE4.2</td><td>4</td></tr>
+<tr><td>x86-64-v3</td><td>AVX2</td><td>8</td></tr>
+<tr><td>x86-64-v4</td><td>AVX-512</td><td>16</td></tr></tbody></table></div>
+<p>VMware calls this setting Enhanced vMotion Compatibility, or EVC. It is why a program on a virtual machine may find no AVX-512, although the server has it. The program did nothing wrong: it asked, and used what it was shown.</p>
+<p>Some systems need a level to run at all. Red Hat Enterprise Linux 9 needs x86-64-v2, and version 10 needs x86-64-v3. The Linux in this course is on level 3.</p>
+<h3>Watch for</h3>
+<p>A program built on your computer only for your own processor, with the option -march=native of GCC, may stop with Illegal instruction on a server. Build for a level that every server has, or ask while the program runs.</p>
+<p class="takeaway"><strong>Remember:</strong> The levels v1 to v4 put the instructions into four steps. A virtual machine may see only what its group of servers has in common, so ask on the machine that runs the program.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change the level of old on line 6 of main.c to 3, and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-processor-choice-4" data-fix data-fix-no-warnings data-fix-variant-pattern="int\ version\[3\]\ =\ \{1,\ 3,\ 4\};" data-fix-variant-replacement="int version[3] = {2, 1, 3};" data-fix-variant-find="the line int version[3] = {1, 3, 4};" data-fix-variant-change="the versions to 2, 1 and 3" aria-label="Fix this code">
+<p data-fix-goal>The program has versions for the levels 1, 3 and 4. best should choose v1 on levels 1 and 2, v3 on level 3 and v4 on level 4. But it chooses v3 for level 2.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Level 1: v1
+Level 2: v1
+Level 3: v3
+Level 4: v4</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// A program has versions for some
+// levels. It needs the best one
+// that a computer can run.
+int best(int *version, int n,
+         int level) {
+    int b = 0;
+    for (int i = 0; i &lt; n; i++) {
+        if (version[i] &gt; b &amp;&amp;
+            b &lt; level) {
+            b = version[i];
+        }
+    }
+    return b;
+}
+
+int main(void) {
+    int version[3] = {1, 3, 4};
+    for (int l = 1; l &lt;= 4; l++) {
+        printf(&quot;Level %d: &quot;, l);
+        printf(&quot;v%d\n&quot;,
+               best(version, 3, l));
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Level 1: v1
+Level 2: v2
+Level 3: v3
+Level 4: v3</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line int version[3] = {1, 3, 4};</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the versions to 2, 1 and 3, and Output did not show what it should then. Keep the rest of the program as it is. Does best choose the highest version that is not above the level?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Level\ 1:\ v1\
+Level\ 2:\ v3\
+Level\ 3:\ v3\
+Level\ 4:\ v4(?![\s\S])" data-when-source="b &lt; level\) \{">Line 11 goes on as long as the version found so far is below the level. On level 2 that is v1, so v3 comes next, and v3 stops there with Illegal instruction. Which number should be compared with level?</template>
+<template data-hint-general>A computer of level 2 cannot run v3. Does best look at the version before it takes it?</template>
+<template data-fix-pass>best now takes the highest version that the computer can run.</template>
+<template data-answer data-answer-lines="11"><p>Compare the version itself with the level:</p>
+<pre class="code-block">            version[i] &lt;= level) {</pre>
+<p>Level 2 has no version of its own, and v3 needs more, so v1 is the best there.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 37.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 37.5 Another family of processors</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 37.3 Choose once</a><a rel="next" href="../lesson-5/">Next: 37.5 Another family of processors</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

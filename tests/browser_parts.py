@@ -1,8 +1,8 @@
 """The browser checks in parts, which run at the same time on separate machines.
 
 Each chapter is a part, from the course's own list of chapters (contents.py),
-so a new chapter has a part without a change here. Two more parts hold what
-all chapters share: `all-pages` starts no Linux, and `linux` does. tests/test_browser_parts.py
+so a new chapter has a part without a change here. Three more parts hold what
+all chapters share: `all-pages` and `repeat` start no Linux, and `linux` does. tests/test_browser_parts.py
 proves that every check belongs to exactly one part.
 
     python3 -B tests/browser_parts.py plan [BASE]   # which parts run, as JSON lines for GitHub
@@ -74,8 +74,10 @@ SHARED = {
         steps('tabs', 'early', 'motion'),
         steps('lesson', 'whole', 'saved', 'repeat', 'places', 'quiet'),
         steps('answer'), steps('start'), [check('file-tabs-browser')],
-        [check('browser'), check('chapter-end-browser'), check('manuals-browser'), check('manual-set-browser'), check('pictures-browser'), check('pilot-browser'), check('repeat-browser'), check('stay-browser'), check('update-browser')],
+        [check('browser'), check('chapter-end-browser'), check('manuals-browser'), check('manual-set-browser'), check('pictures-browser'), check('pilot-browser'), check('reply-browser'), check('stay-browser'), check('update-browser')],
     ],
+    # It opens every lesson many times, and was two thirds of the time of `all-pages`.
+    'repeat': [[check('repeat-browser')]],
     'linux': [
         [check('pilot-real-browser', PART='shared'), check('runtime-browser', '$RUNTIME_ROOT')],
         [check('project-browser')],

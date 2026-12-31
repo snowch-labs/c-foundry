@@ -297,6 +297,11 @@ const PART = process.env.PART || 'all';
       'query-plans': async () => starters(),
       'recovery': async () => starters(),
       'finish-database': async () => starters(),
+      'lanes': async () => starters(),
+      'processor-choice': async () => starters(),
+      'columns': async () => starters(),
+      'row-masks': async () => starters(),
+      'column-totals': async () => starters(),
       'first-gpu': async () => starters(),
     };
     const chapterChecks = async name => {

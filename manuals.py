@@ -32,6 +32,9 @@ FILES = 'Files'
 DEBUG = 'GDB, the debugger'
 GPU = 'Programs for the GPU'
 CUDA_DOCS = 'https://docs.nvidia.com/cuda/cuda-programming-guide/index.html'
+SIMD = 'Several values at once'
+INTEL_DOCS = 'https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html'
+ARM_DOCS = 'https://developer.arm.com/architectures/instruction-sets/intrinsics/'
 GDB_DOCS = 'https://sourceware.org/gdb/current/onlinedocs/gdb.html/'
 # The program that the tests run in GDB for each of its entries.
 GDB_PROGRAM = '#include <stdio.h>\nint twice(int n) {\n    int m = n * 2;\n    return m;\n}\nint main(void) {\n    int a = twice(4);\n    printf("%d\\n", a);\n    return 0;\n}\n'
@@ -66,6 +69,34 @@ def gpu(key, title, what, example, code, kernel, launch, shows, **more):
     whole = '#include <stdio.h>\n#include "gpu.h"\n' + kernel + '\n' + '\n'.join(filter(str.strip, lines)) + '\n'
     more['note'] = more['note'] + ' Needs #include "gpu.h".'
     return {'id': key, 'group': GPU, 'name': title, 'what': what, 'example': example, 'code': code, 'manual': 'CUDA', 'docs': CUDA_DOCS, 'program': whole, 'shows': shows, **more}
+
+
+def simd(name, title, what, example, lanes, shows, head='emmintrin.h', **more):
+    """An instruction with several lanes. The tests run the example with x = 1 2 3 4 and y = 4 3 2 1, and show the lanes of z.
+    lanes: the type of a lane, and the printf sign for it."""
+    kind, sign = lanes
+    wide = '__m256i' if '256' in name else '__m128i'
+    before = more.pop('before', None)
+    values = f'int a[8] = {{1, 2, 3, 4, 5, 6, 7, 8}};\nint b[8] = {{4, 3, 2, 1, 0, 0, 0, 0}};\n'
+    if wide == '__m128i':
+        values += '__m128i x = _mm_loadu_si128((__m128i *)a);\n__m128i y = _mm_loadu_si128((__m128i *)b);'
+    else:
+        values += '__m256i x = _mm256_loadu_si256((__m256i *)a);\n__m256i y = _mm256_loadu_si256((__m256i *)b);'
+    store = more.pop('store', f"{'_mm256_storeu_si256' if wide == '__m256i' else '_mm_storeu_si128'}(({wide} *)b, z);")
+    body = '\n'.join(filter(None, [values, before, example, store, f'{kind} *p = ({kind} *)b;', f'printf("{sign} {sign} {sign} {sign}\\n", p[0], p[1], p[2], p[3]);', '(void)x;', '(void)y;']))
+    target = more.pop('target', None)
+    whole = f'#include <stdio.h>\n#include <{head}>\n' + (f'__attribute__((target("{target}")))\n' if target else '') + 'void work(void) {\n' + body + '\n}\nint main(void) {\n    work();\n    return 0;\n}\n'
+    docs = INTEL_DOCS + '#text=' + name
+    return {'id': name, 'group': SIMD, 'name': title, 'what': what, 'example': example, 'code': rf'\b{name}\b', 'manual': 'Intel', 'docs': docs, 'head': head, 'program': whole, 'shows': shows, **more}
+
+
+def neon(name, title, what, example):
+    """An instruction of ARM. This computer is not an ARM, so the tests build the plain C beside it, as Lesson 37.5 does."""
+    whole = ('#include <stdio.h>\n#if defined(__aarch64__)\n#include <arm_neon.h>\nvoid work(int *a, int *b) {\n    int32x4_t x = vld1q_s32(a);\n    int32x4_t y = vld1q_s32(b);\n    x = vaddq_s32(x, y);\n'
+             '    vst1q_s32(a, x);\n}\n#else\nvoid work(int *a, int *b) {\n    for (int i = 0; i < 4; i++) {\n        a[i] += b[i];\n    }\n}\n#endif\n'
+             'int main(void) {\n    int a[4] = {1, 2, 3, 4};\n    int b[4] = {10, 20, 30, 40};\n    work(a, b);\n    printf("%d %d\\n", a[0], a[3]);\n    return 0;\n}\n')
+    return {'id': name, 'group': SIMD, 'name': title, 'what': what, 'example': example, 'code': rf'\b{name}\b', 'manual': 'Arm', 'docs': ARM_DOCS + '#q=' + name, 'program': whole, 'shows': '11 44\n',
+            'note': 'Only for ARM processors. Needs #include <arm_neon.h>.', 'words': 'arm neon simd lanes'}
 
 
 ENTRIES = [
@@ -368,12 +399,60 @@ ENTRIES = [
     gpu('cudaFree', 'cudaFree(pointer)', 'Gives GPU memory back.', 'cudaFree(gpu);', r'\bcudaFree\b', '', '', '0\n', note='Copy the results back first.', words='release memory device'),
     gpu('cudaGetLastError', 'cudaGetLastError()', 'Says whether the last calls for the GPU went well. If they did, it hands back cudaSuccess.',
         'if (cudaGetLastError()\n    != cudaSuccess) {\n    return 1;\n}', r'\bcudaGetLastError\b', '', '', '0\n', note='A kernel hands back no value itself. On a real GPU, ask after a call that waits for the kernel, such as cudaMemcpy.', words='error check launch failure'),
+
+    simd('_mm_loadu_si128', '_mm_loadu_si128(address)', 'Copies 16 bytes from memory into a value with lanes. Any address will do.', '__m128i z = _mm_loadu_si128(\n    (__m128i *)a);', ('int', '%d'), '1 2 3 4\n',
+         note='The 16 bytes must all belong to your array.', words='load simd lanes read'),
+    simd('_mm_storeu_si128', '_mm_storeu_si128(address, value)', 'Copies the 16 bytes of a value with lanes into memory.', '_mm_storeu_si128(\n    (__m128i *)b, x);', ('int', '%d'), '1 2 3 4\n', store='',
+         words='store simd lanes write'),
+    simd('_mm_set1_epi32', '_mm_set1_epi32(number)', 'Puts the same int into all four lanes.', '__m128i z = _mm_set1_epi32(7);', ('int', '%d'), '7 7 7 7\n', words='fill same simd lanes'),
+    simd('_mm_set1_epi8', '_mm_set1_epi8(number)', 'Puts the same number into all 16 lanes of 8 bits.', '__m128i z = _mm_set1_epi8(7);', ('unsigned char', '%d'), '7 7 7 7\n', words='fill same simd lanes bytes'),
+    simd('_mm_setzero_si128', '_mm_setzero_si128()', 'A value with 0 in all lanes.', '__m128i z = _mm_setzero_si128();', ('int', '%d'), '0 0 0 0\n', words='zero clear start simd lanes'),
+    simd('_mm_add_epi32', '_mm_add_epi32(x, y)', 'Adds four pairs of int values, lane by lane.', '__m128i z = _mm_add_epi32(x, y);', ('int', '%d'), '5 5 5 5\n',
+         note='A sum that is too large for its lane starts again at the smallest number.', words='plus sum simd lanes'),
+    simd('_mm_sub_epi32', '_mm_sub_epi32(x, y)', 'Subtracts four pairs of int values: each lane of x minus the lane of y.', '__m128i z = _mm_sub_epi32(x, y);', ('int', '%d'), '-3 -1 1 3\n', words='minus count mask simd lanes'),
+    simd('_mm_add_epi8', '_mm_add_epi8(x, y)', 'Adds 16 pairs of bytes, lane by lane.', '__m128i z = _mm_add_epi8(x, x);', ('unsigned char', '%d'), '2 0 0 0\n',
+         note='A lane holds 0 to 255. 200 plus 100 gives 44.', words='plus sum bytes simd lanes'),
+    simd('_mm_max_epi32', '_mm_max_epi32(x, y)', 'Keeps the larger number of each pair, lane by lane.', '__m128i z = _mm_max_epi32(x, y);', ('int', '%d'), '4 3 3 4\n', head='smmintrin.h', target='sse4.1',
+         note='Only for processors with SSE4.1.', words='largest highest maximum simd lanes'),
+    simd('_mm_cmpgt_epi32', '_mm_cmpgt_epi32(x, y)', 'Asks for each lane whether x is greater than y. Yes is -1, and no is 0.', '__m128i z = _mm_cmpgt_epi32(x, y);', ('int', '%d'), '0 0 -1 -1\n', words='compare greater mask simd lanes'),
+    simd('_mm_cmplt_epi32', '_mm_cmplt_epi32(x, y)', 'Asks for each lane whether x is less than y. Yes is -1, and no is 0.', '__m128i z = _mm_cmplt_epi32(x, y);', ('int', '%d'), '-1 -1 0 0\n', words='compare less mask simd lanes'),
+    simd('_mm_cmpeq_epi32', '_mm_cmpeq_epi32(x, y)', 'Asks for each lane whether the two numbers are equal. Yes is -1, and no is 0.', '__m128i z = _mm_cmpeq_epi32(x,\n    _mm_set1_epi32(3));', ('int', '%d'), '0 0 -1 0\n', words='compare equal mask simd lanes'),
+    simd('_mm_and_si128', '_mm_and_si128(x, y)', 'Works like & on all 128 bits. With a mask, it keeps the chosen lanes and makes the others 0.', '__m128i z = _mm_and_si128(x, y);', ('int', '%d'), '0 2 2 0\n', words='mask both bits simd lanes'),
+    simd('_mm_or_si128', '_mm_or_si128(x, y)', 'Works like | on all 128 bits. It joins two masks: a lane that is in one of them stays.', '__m128i z = _mm_or_si128(x, y);', ('int', '%d'), '5 3 3 5\n', words='mask either bits simd lanes'),
+    simd('_mm_xor_si128', '_mm_xor_si128(x, y)', 'Works like ^ on all 128 bits.', '__m128i z = _mm_xor_si128(x, y);', ('int', '%d'), '5 1 1 5\n', words='mix check bits simd lanes'),
+    simd('_mm_movemask_ps', '_mm_movemask_ps(mask)', 'Makes one bit out of each of the four lanes. Lane 0 is worth 1, then 2, 4 and 8.', 'int bits = _mm_movemask_ps(\n    _mm_castsi128_ps(m));', ('int', '%d'), '12 0 0 0\n',
+         before='__m128i m = _mm_cmpgt_epi32(x, y);', store='b[0] = bits;\nb[1] = b[2] = b[3] = 0;', note='0 means that no lane was chosen, and 15 means all four.', words='mask bits rows simd lanes'),
+    simd('_mm_castsi128_ps', '_mm_castsi128_ps(value)', 'Gives 128 bits the type that _mm_movemask_ps wants. The bits stay the same.', '__m128 f = _mm_castsi128_ps(x);', ('int', '%d'), '1 2 3 4\n',
+         store='_mm_storeu_ps((float *)b, f);', words='type mask simd lanes'),
+    {'id': '__builtin_cpu_supports', 'group': SIMD, 'name': '__builtin_cpu_supports("name")', 'what': 'Asks the processor whether it has these instructions. 0 is no, and any other number is yes.',
+     'example': 'if (__builtin_cpu_supports("sse2")) {\n    printf("yes\\n");\n}', 'code': r'__builtin_cpu_supports\b', 'manual': 'GCC', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/x86-Built-in-Functions.html',
+     'note': 'Names are sse2, sse4.1, sse4.2, avx2 and more. It is part of GCC, and not of C.', 'shows': 'yes\n', 'words': 'processor cpu avx sse ask'},
+    {'id': 'target', 'group': SIMD, 'name': '__attribute__((target("name")))', 'what': 'Lets one function use newer instructions. Call it only if the processor has them.',
+     'example': '__attribute__((target("sse4.1")))\nint work(int n) {\n    return n + 1;\n}', 'code': r'__attribute__\(\(target\b', 'manual': 'GCC', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/x86-Function-Attributes.html',
+     'note': 'It stands in the line above the function. It is part of GCC, and not of C.', 'top': True, 'after': 'printf("%d\\n", work(4));', 'last': True, 'shows': '5\n', 'words': 'processor sse avx newer'},
+    language('compile-if', TOP, '#if defined(NAME) … #else … #endif', 'Keeps the first lines if NAME is defined, and else the others. The compiler skips the rest.',
+             '#if defined(__x86_64__)\nchar *cpu = "Intel or AMD";\n#else\nchar *cpu = "another";\n#endif', 'Conditional Compilation',
+             program='#include <stdio.h>\n#define FAST\n#if defined(FAST)\nchar *how = "fast";\n#else\nchar *how = "plain";\n#endif\nint main(void) {\n    printf("%s\\n", how);\n    return 0;\n}\n',
+             shows='fast\n', note='#elif defined(NAME) adds one more choice in between.', code=r'(?m)^#(?:if|elif) ', words='processor arm choose build skip'),
+    simd('_mm256_loadu_si256', '_mm256_loadu_si256(address)', 'Copies 32 bytes from memory into a value with eight int lanes.', '__m256i z = _mm256_loadu_si256(\n    (__m256i *)a);', ('int', '%d'), '1 2 3 4\n', head='immintrin.h', target='avx2',
+         note='Only for processors with AVX.', words='load avx eight'),
+    simd('_mm256_storeu_si256', '_mm256_storeu_si256(address, value)', 'Copies the 32 bytes of a value with eight int lanes into memory.', '_mm256_storeu_si256(\n    (__m256i *)b, x);', ('int', '%d'), '1 2 3 4\n', head='immintrin.h', target='avx2', store='',
+         note='Only for processors with AVX.', words='store avx eight'),
+    simd('_mm256_set1_epi32', '_mm256_set1_epi32(number)', 'Puts the same int into all eight lanes.', '__m256i z = _mm256_set1_epi32(7);', ('int', '%d'), '7 7 7 7\n', head='immintrin.h', target='avx2',
+         note='Only for processors with AVX.', words='fill avx eight'),
+    simd('_mm256_add_epi32', '_mm256_add_epi32(x, y)', 'Adds eight pairs of int values, lane by lane.', '__m256i z = _mm256_add_epi32(x, y);', ('int', '%d'), '5 5 5 5\n', head='immintrin.h', target='avx2',
+         note='Only for processors with AVX2.', words='plus sum avx eight'),
+    neon('vld1q_s32', 'vld1q_s32(address)', 'Loads four int values into the lanes of an int32x4_t.', 'int32x4_t x = vld1q_s32(a);'),
+    neon('vaddq_s32', 'vaddq_s32(x, y)', 'Adds four pairs of int values, lane by lane.', 'x = vaddq_s32(x, y);'),
+    neon('vst1q_s32', 'vst1q_s32(address, value)', 'Stores the four lanes in memory.', 'vst1q_s32(a, x);'),
 ]
 MANUALS = [
     {'name': 'C', 'version': '0.1', 'docs': 'https://www.gnu.org/software/c-intro-and-ref/'},
     {'name': 'Linux', 'version': 'man-pages 6.20 online (the pages to read here are man-pages 6.03, as Debian 12 ships them)', 'docs': 'https://man7.org/linux/man-pages/dir_section_3.html'},
     {'name': 'GCC', 'version': '12.2', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/'},
     {'name': 'GDB', 'version': '13.1', 'docs': GDB_DOCS},
+    {'name': 'Intel', 'version': 'Intrinsics Guide online, December 2026', 'docs': INTEL_DOCS},
+    {'name': 'Arm', 'version': 'Intrinsics online, December 2026', 'docs': ARM_DOCS},
     {'name': 'CUDA', 'version': 'online, December 2026', 'docs': CUDA_DOCS},
 ]
 # The page of the course's manual set (manuals/) that an entry's button "Read ... at ..." opens, and the
@@ -462,6 +541,14 @@ def reference(site=contents.SITE):
                     first.setdefault(entry['id'], f'the task of chapter {chapter["number"]}' if task else 'lesson ' + unit['number'])
             # A task lists what its chapter uses.
             lessons[unit['href']] = [entry['id'] for entry in ENTRIES if entry['id'] in (whole if task else own)]
+        # An optional lesson after the task. The chapter does not count it, and it may be the first to show an entry.
+        for page in sorted((site/'chapters'/chapter['folder']).glob('lesson-*/index.html')):
+            href = page.parent.relative_to(site).as_posix() + '/'
+            if href not in lessons:
+                own = {entry['id'] for entry in ENTRIES if uses(entry, shown(page.read_text()))}
+                for name in own:
+                    first.setdefault(name, f'the optional lesson of chapter {chapter["number"]}')
+                lessons[href] = [entry['id'] for entry in ENTRIES if entry['id'] in own]
         # An optional page to write a whole program uses what the lessons so far have shown.
         if (site/'chapters'/chapter['folder']/'write/index.html').is_file():
             lessons[f'chapters/{chapter["folder"]}/write/'] = [entry['id'] for entry in ENTRIES if entry['id'] in seen]

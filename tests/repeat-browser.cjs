@@ -211,8 +211,8 @@ const assert = require('node:assert/strict');
       assert.deepEqual(await storage(), left, path);
       const [doneHere, total] = await page.evaluate(() => [document.querySelectorAll('.lessons li:not([data-optional]).is-done').length,
         document.querySelectorAll('.lessons > li:not([data-optional])').length]);
-      // The optional page does not count.
-      const less = path.endsWith('write/') ? 0 : 1;
+      // The optional pages do not count: the one to write a program, and a lesson after the task.
+      const less = await page.locator(`.lessons li[data-optional][data-lesson="${id}"]`).count() ? 0 : 1;
       assert.equal(doneHere, total - less, path);
       await page.goto(root);
       assert.equal(await page.locator(`main [data-chapter="${path.split('/')[0]}"] [data-state]`).textContent(), less ? `${total - 1} of ${total} done` : 'Done', path);

@@ -77,14 +77,18 @@ class Parts(unittest.TestCase):
         lessons = [lesson['id'] for chapter in self.course for lesson in chapter['lessons']]
         self.assertEqual(len(lessons), len(set(lessons)))
         # The groups above read their lessons from these two files, by chapter.
-        self.assertEqual(sorted(self.given + self.asking), sorted(lesson for lesson in lessons if not lesson.endswith('-task')))
+        # An optional lesson after the task is no lesson of the chapter's count, and has the same checks.
+        extra = [f'{page.parent.parent.name}-{page.parent.name[7:]}' for page in (ROOT / 'site/chapters').glob('*/lesson-*/index.html')
+                 if re.search(r'data-optional data-lesson="[^"]+"><a href="' + page.parent.name + '/"', (page.parent.parent / 'index.html').read_text())]
+        self.assertFalse(set(extra) & set(lessons))
+        self.assertEqual(sorted(self.given + self.asking), sorted([lesson for lesson in lessons if not lesson.endswith('-task')] + extra))
         self.assertEqual(self.tasks, [lesson for lesson in lessons if lesson.endswith('-task') and
                                       'data-task-inputs' in (ROOT / 'site/chapters' / lesson.removesuffix('-task') / 'task/index.html').read_text()])
         for lesson in lessons:
             self.assertEqual([folder for folder in self.folders if re.fullmatch(re.escape(folder) + r'-(\d+|task)', lesson)],
                              [next(chapter['folder'] for chapter in self.course if lesson in [item['id'] for item in chapter['lessons']])])
         edits = {item['lesson'] for item in json.loads((ROOT / 'tests/try-it-edits.json').read_text())['edits']}
-        self.assertLessEqual(edits, set(lessons))
+        self.assertLessEqual(edits, set(lessons + extra))
 
     def test_every_program_that_asks_runs_once_on_real_linux(self):
         found = [(part, item['env']) for part, item in self.items if item['file'] == 'typed-input-real.cjs']
@@ -123,13 +127,13 @@ subprocess_run = subprocess.run
 
 class Choice(unittest.TestCase):
     folders = ['one', 'two', 'three']
-    every = ['one', 'two', 'three', 'all-pages', 'linux']
+    every = ['one', 'two', 'three', 'all-pages', 'repeat', 'linux']
 
     def test_one_chapter_alone(self):
         found, why = parts.choose(['site/chapters/two/lesson-1/index.html', 'course.sha256', 'pages.sha256'], self.folders)
-        self.assertEqual(found, ['two', 'all-pages', 'linux'])
+        self.assertEqual(found, ['two', 'all-pages', 'repeat', 'linux'])
         self.assertEqual(why, 'Only pages of two changed. Not run: one, three.')
-        self.assertEqual(parts.choose(['site/chapters/two/index.html', 'site/chapters/one/index.html'], self.folders)[0], ['one', 'two', 'all-pages', 'linux'])
+        self.assertEqual(parts.choose(['site/chapters/two/index.html', 'site/chapters/one/index.html'], self.folders)[0], ['one', 'two', 'all-pages', 'repeat', 'linux'])
 
     def test_everything_else_runs_all(self):
         for files in (None, [], ['course.sha256'], ['site/chapters/pilot.mjs'], ['site/chapters/four/index.html'], ['site/c-foundry.css'],
@@ -143,19 +147,19 @@ class Choice(unittest.TestCase):
         for name in ('site/a\nparts=["all-pages", "linux"]', 'site/chapters/two/index.html\n', 'a\rb', 'a\u2028b'):
             with patch.object(parts, 'changed', lambda base: [name]), patch('builtins.print'):
                 self.assertEqual(parts.plan('x').splitlines(), [
-                    'parts=' + json.dumps([*parts.chapters(), 'all-pages', 'linux']),
+                    'parts=' + json.dumps([*parts.chapters(), 'all-pages', 'repeat', 'linux']),
                     'why=All parts run: a file with an unusual name is not a page of one chapter.'])
 
     def test_changed_files_come_from_git_and_are_unknown_when_it_fails(self):
         self.assertIsNone(parts.changed('no-such-commit'))
-        self.assertIn('parts=' + json.dumps([*parts.chapters(), 'all-pages', 'linux']) + '\n', parts.plan('no-such-commit'))
-        self.assertIn('parts=' + json.dumps([*parts.chapters(), 'all-pages', 'linux']) + '\n', parts.plan(None))
+        self.assertIn('parts=' + json.dumps([*parts.chapters(), 'all-pages', 'repeat', 'linux']) + '\n', parts.plan('no-such-commit'))
+        self.assertIn('parts=' + json.dumps([*parts.chapters(), 'all-pages', 'repeat', 'linux']) + '\n', parts.plan(None))
 
 
 class Verdict(unittest.TestCase):
     def needs(self, **results):
         jobs = {name: {'result': 'success', 'outputs': {}} for name in ('inputs', 'site', 'licence', 'parts')}
-        jobs['site']['outputs'] = {'parts': '["values", "all-pages", "linux"]'}
+        jobs['site']['outputs'] = {'parts': '["values", "all-pages", "repeat", "linux"]'}
         for name, result in results.items():
             jobs[name]['result'] = result
         return jobs
@@ -171,7 +175,7 @@ class Verdict(unittest.TestCase):
             self.assertIn(f'{name}: not there', parts.verdict(left))
 
     def test_needs_a_plan_with_the_shared_parts(self):
-        for outputs in ({}, {'parts': ''}, {'parts': '[]'}, {'parts': '["values", "all-pages"]'}):
+        for outputs in ({}, {'parts': ''}, {'parts': '[]'}, {'parts': '["values", "all-pages", "repeat"]'}):
             needs = self.needs()
             needs['site']['outputs'] = outputs
             self.assertEqual(len(parts.verdict(needs)), 1)
