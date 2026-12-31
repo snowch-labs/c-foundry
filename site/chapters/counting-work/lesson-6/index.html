@@ -117,11 +117,10 @@ int main(void) {
 <pre class="output has-output" data-step-output>499500 1999000
 4.0</pre>
 <p>The inner loop runs 0, 1, 2, … up to n - 1 times: about half of n × n steps in all. Half is a fixed number, so it does not change how the steps grow. work is O(n²), like pairs in Lesson 16.2. Line 19 divides with a cast to double, as in <a href="../../values/lesson-4/">Lesson 2.4</a>, so that the fraction stays.</p>
-<p>Real times grow in the same way. This page cannot measure them well: its Linux runs inside your browser, and the browser shares the computer with other work. The times below were recorded on a computer, not on this page:</p>
-<div class="table-box"><table><caption>Recorded on 27 December 2026: work(n) built with GCC 13.3 without optimisation, on a Linux server with an Intel Xeon at 2.3 GHz. Each time is the middle one of five runs.</caption><thead><tr><th scope="col">n</th><th scope="col">Steps</th><th scope="col">Time</th></tr></thead><tbody><tr><td>10000</td><td>49995000</td><td>19 ms</td></tr>
-<tr><td>20000</td><td>199990000</td><td>76 ms</td></tr>
-<tr><td>40000</td><td>799980000</td><td>303 ms</td></tr></tbody></table></div>
-<p>Each time n doubles, the time grows about 4 times, as the counts said. On another computer the times differ, but the 4 stays.</p>
+<p>Real times grow in the same way: on a real computer, twice the n takes about 4 times as long. This page counts steps and does not measure time. Its Linux runs on a processor that a program in your browser imitates, so a time here would say more about your browser than about a real processor.</p>
+<p>To see real times, use GCC on your own computer. Make main call work once, with a large n such as 20000, build it and time the run. Then do the same with 40000:</p>
+<pre class="code-block"><code>gcc main.c -o program
+time ./program</code></pre>
 <h3>Watch for</h3>
 <p>Change only the size. A count for the first value and a count for a value that is not there compare two cases, not two sizes (see <a href="../lesson-4/">Lesson 16.4</a>).</p>
 <p class="takeaway"><strong>Remember:</strong> Predict the growth from the loops. Then check it with counts for n and for 2n: about 2 times more means O(n), about 4 times O(n²).</p>
