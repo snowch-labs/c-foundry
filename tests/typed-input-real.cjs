@@ -136,8 +136,8 @@ async function main() {
           .map(node => node.nodeType === 3 ? node.data : '').join(''));
         assert.equal(shown, out, lines.join());
         // Step 3 shows this run when it typed the lines that the block speaks of, and the block as given after other lines.
-        if (given) assert.deepEqual(await page.$eval('[data-step-output]', node => ({text: node.textContent, shows: node.dataset.shows})),
-          JSON.stringify(lines) === JSON.stringify(given.typed) ? {text: (await text('[data-output]')).trimEnd(), shows: 'your-run'} : {text: given.text, shows: 'given'}, lines.join());
+        if (given) assert.deepEqual(await page.$eval('[data-step-output]', node => ({text: node.textContent, shows: node.dataset.shows ?? ''})),
+          JSON.stringify(lines) === JSON.stringify(given.typed) ? {text: (await text('[data-output]')).trimEnd(), shows: 'your-run'} : {text: given.text, shows: ''}, lines.join());
       }
       await rest();
       assert.deepEqual(await main(), ['Next: what happened']);

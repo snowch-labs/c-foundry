@@ -88,10 +88,10 @@ async function main() {
     // Try again asks the question again, and the block is as the page came.
     await openStep(page, 'article[data-lesson]', 'run');
     await page.locator('[data-predict-feedback] + .lesson-again [data-again]').click();
-    assert.deepEqual(await block(), {...first, shows: 'given'});
+    assert.deepEqual(await block(), first);
     assert.equal((await saved('first-program-1')).yours, undefined);
     await reload();
-    assert.deepEqual(await block(), {...first, shows: 'given'});
+    assert.deepEqual(await block(), first);
 
     // Lesson 1.4: the whole message of GCC, as the page came, is what GCC prints. Line ends may differ in spaces.
     await go('first-program/lesson-4');

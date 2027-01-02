@@ -1474,13 +1474,16 @@ export function mount(main, {runner, environment, built}) {
   function showYours(lesson) {
     const place = outputPlace(lesson);
     if (!place) return;
-    const {block, lead, into} = place, {parts, changed} = lesson.yours ?? {};
+    const {block, lead, into} = place, {parts, changed} = lesson.yours ?? {}, was = block.dataset.shows;
     const typed = text => Object.assign(document.createElement('b'), {className: 'program-typed', textContent: text});
     into.replaceChildren(...parts ? parts.flatMap(([kind, text]) => kind !== 'in' ? [text] : text.endsWith('\n') ? [typed(text.slice(0, -1)), '\n'] : [typed(text)]) :
       place.nodes.map(node => node.cloneNode(true)));
     lead?.replaceChildren(...changed ? [lead.dataset.changed ?? CHANGED] : place.words.map(node => node.cloneNode(true)));
-    block.dataset.shows = parts ? 'your-run' : changed ? 'given-changed' : 'given';
-    overflow(block);
+    // As the page came, the block has no mark: a page seen again is the same as on a first visit.
+    if (parts || changed) block.dataset.shows = parts ? 'your-run' : 'given-changed';
+    else delete block.dataset.shows;
+    // The page measures the block as it came when it is laid out (resized). Other text can be wider.
+    if (parts || changed || was) overflow(block);
   }
   // What a record says of step 3. Text only: a file changed by hand can bring anything. A
   // record about another example, from before the lesson changed, says nothing.

@@ -540,12 +540,12 @@ class PilotContent(unittest.TestCase):
 
     def test_saved_work_uses_the_draft_keys(self):
         """SE-7, SE-25 and CDG-33: the course, not Linux, keeps the learner's choice, the
-        example and fix drafts, the last output and completion, under the keys the drafts
-        already use. A saved typed prediction or quiz answer is not written back."""
+        example and fix drafts, the last output, what step 3 shows (yours) and completion, under the keys
+        the drafts already use. A saved typed prediction or quiz answer is not written back."""
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, '
-                      'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,\n      '
+                      'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, yours:lesson.yours ?? undefined, done:lesson.done, started:lesson.started,\n      '
                       'tries:lesson.tries || undefined, questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
