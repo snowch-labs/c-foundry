@@ -627,8 +627,9 @@ class PilotContent(unittest.TestCase):
                     # compares it with the transcript on real Linux.
                     self.assertRegex(explain, r'^<p data-changed="[^"]+">GDB showed:</p>\n<pre class="output has-output" data-step-output>(?:Reading symbols from \./program\.\.\.\n)?\(gdb\) ')
                     continue
-                # A message of the compiler or the linker, in a block of code. tests/pilot-real-browser.cjs
-                # compares the whole block with what GCC prints in the guest.
+                # A message of the compiler or the linker, in a block of code. tests/your-run-real.cjs compares
+                # the whole block of 1.4 and of 14.3 with what GCC prints in the guest; tests/pilot-real-browser.cjs
+                # also does so for 14.3, in the starters of its chapter.
                 message = re.search(r'<pre class="code-block" data-step-output><code>(.*?)</code></pre>', explain, re.S)
                 if message:
                     self.assertIn(known[name]['starterBuildFails'], text(message[1]))

@@ -3,7 +3,8 @@
 //   - a run of the example as given: step 3's block holds that run's output;
 //   - a run of a changed example: the block holds the given output, and the line above it says
 //     "You changed the example. The given program prints:";
-//   - no run yet, or the question asked again: the block is as the page came.
+//   - no run yet, the question asked again, or the lesson started again: the block is as the page came.
+// A second tab takes in the run, and a record about another example says nothing.
 // Lesson 1.1 has an ordinary block. Lesson 1.4 shows a whole message of GCC, and Lesson 14.3 a
 // message of the linker with a file name that changes at each build, which the page shows as
 // /tmp/ccXXXXXX.o until the learner's own run fills in the real one.
@@ -20,17 +21,19 @@ const CHANGED = 'You changed the example. The given program prints:';
 async function main() {
   const browser = await playwright.chromium.launch({executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'});
   try {
-    const page = await browser.newPage({viewport: {width: 390, height: 844}, reducedMotion: 'reduce', hasTouch: true});
+    // One context, so that a second tab shares the first one's storage.
+    const context = await browser.newContext({viewport: {width: 390, height: 844}, reducedMotion: 'reduce', hasTouch: true});
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
     page.on('dialog', dialog => dialog.accept());
-    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
+    await context.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
     const go = async path => {
       await page.goto(ROOT + 'chapters/' + path + '/');
       await page.waitForSelector('.step-title button');
     };
     // Step 3's block and the line above it, as they stand now.
-    const block = () => page.$eval('[data-step-output]', node => ({text: node.textContent, shows: node.dataset.shows ?? '', lead: node.previousElementSibling.textContent}));
+    const block = (tab = page) => tab.$eval('[data-step-output]', node => ({text: node.textContent, shows: node.dataset.shows ?? '', lead: node.previousElementSibling.textContent}));
     // The same, as the page came.
     const given = () => page.evaluate(async () => {
       const node = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html').querySelector('article [data-step-output]');
@@ -62,6 +65,12 @@ async function main() {
     const first = await given();
     assert.deepEqual(await block(), first);
     assert.equal(first.lead, 'The program prints:');
+    // A second tab of the same lesson, open before the run.
+    const other = await context.newPage();
+    other.on('pageerror', error => errors.push(String(error)));
+    await other.goto(page.url());
+    await other.waitForSelector('.step-title button');
+    assert.deepEqual(await block(other), first);
     // A run of the example as given: the block holds what this run printed. So that the test can tell, the
     // block as the page came is made to say something else first.
     await page.$eval('[data-step-output]', node => { node.textContent = 'not from a run'; });
@@ -69,6 +78,19 @@ async function main() {
     assert.equal(said, first.text);
     assert.deepEqual(await block(), {text: said, shows: 'your-run', lead: first.lead});
     assert.deepEqual((await saved('first-program-1')).yours.parts, [['out', said]]);
+    // The other tab takes in the run when the learner moves to another step there.
+    await openStep(other, 'article[data-lesson]', 'why');
+    assert.deepEqual(await block(other), {text: said, shows: 'your-run', lead: first.lead});
+    await other.close();
+    await reload();
+    assert.deepEqual(await block(), {text: said, shows: 'your-run', lead: first.lead});
+    // A record about another example says nothing: the block is as the page came.
+    const kept = await saved('first-program-1');
+    await page.evaluate(([key, record]) => localStorage.setItem(key, JSON.stringify(record)),
+      ['c-foundry:pilot:first-program-1', {...kept, yours: {...kept.yours, of: '00000000'}}]);
+    await reload();
+    assert.deepEqual(await block(), first);
+    await page.evaluate(([key, record]) => localStorage.setItem(key, JSON.stringify(record)), ['c-foundry:pilot:first-program-1', kept]);
     await reload();
     assert.deepEqual(await block(), {text: said, shows: 'your-run', lead: first.lead});
     // A run of a changed example: the output of the program as given, and the line says so.
@@ -90,6 +112,14 @@ async function main() {
     await page.locator('[data-predict-feedback] + .lesson-again [data-again]').click();
     assert.deepEqual(await block(), first);
     assert.equal((await saved('first-program-1')).yours, undefined);
+    await reload();
+    assert.deepEqual(await block(), first);
+    // Start this lesson again, after a run: the block is as the page came, and the record keeps no run.
+    said = await build('Built and ran');
+    assert.deepEqual(await block(), {text: said, shows: 'your-run', lead: first.lead});
+    await page.locator('.lesson-restart button').click();
+    assert.deepEqual(await block(), first);
+    assert.equal((await saved('first-program-1'))?.yours, undefined);
     await reload();
     assert.deepEqual(await block(), first);
 
@@ -122,7 +152,7 @@ async function main() {
     assert.notEqual(again, said);
     assert.equal((await block()).text, again);
     assert.deepEqual(errors, []);
-    console.log('PASS step 3 from the learner\'s run: Lessons 1.1, 1.4 and 14.3, a run as given, a changed run, Try again and reloads');
+    console.log('PASS step 3 from the learner\'s run: Lessons 1.1, 1.4 and 14.3, a run as given, a changed run, Try again, Start this lesson again, a second tab, a record about another example and reloads');
   } finally {
     await browser.close();
   }
