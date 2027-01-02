@@ -625,8 +625,13 @@ class PilotContent(unittest.TestCase):
                 if re.search(r'<article [^>]*data-debugger', raw):
                     # Output holds what GDB showed, and step 3 shows all of it. tests/gdb-real.cjs
                     # compares it with the transcript on real Linux.
-                    self.assertRegex(explain, r'^<p>GDB showed:</p>\n<pre class="output has-output">\(gdb\) |^<p>GDB showed:</p>\n<pre class="output has-output">Reading symbols from \./program\.\.\.\n\(gdb\) ')
+                    self.assertRegex(explain, r'^<p data-changed="[^"]+">GDB showed:</p>\n<pre class="output has-output" data-step-output>(?:Reading symbols from \./program\.\.\.\n)?\(gdb\) ')
                     continue
+                # A message of the compiler or the linker, in a block of code. tests/pilot-real-browser.cjs
+                # compares the whole block with what GCC prints in the guest.
+                message = re.search(r'<pre class="code-block" data-step-output><code>(.*?)</code></pre>', explain, re.S)
+                if message:
+                    self.assertIn(known[name]['starterBuildFails'], text(message[1]))
                 if name in asks:
                     # The question, the first number as the learner types it, and what the program prints then.
                     first = asks[name]['example'][0]
@@ -642,6 +647,33 @@ class PilotContent(unittest.TestCase):
                 self.assertLessEqual(words(out), words(text(explain)), 'step 3 speaks of an output that it does not show')
         # Their texts speak of the conditions and of the passes, and of nothing that is printed.
         self.assertEqual(silent, ['decisions-loops-4', 'decisions-loops-6'])
+
+    def test_step_3_says_when_its_block_is_of_the_given_program(self):
+        """After a run of the example, step 3's block holds the output of that run (pilot.mjs, showYours). After a run
+        of a changed example it holds the output of the program as given, and the line above it says so: the usual
+        line, or the lesson's own (data-changed). tests/your-run-real.cjs runs both on real Linux."""
+        changed = re.search(r"const CHANGED = '([^']+)';", (ROOT/'site/chapters/pilot.mjs').read_text())[1]
+        self.assertEqual(changed, 'You changed the example. The given program prints:')
+        blocks = 0
+        for path in all_pages():
+            raw = path.read_text()
+            if '<ol class="steps">' not in raw:
+                continue
+            with self.subTest(page=str(path.relative_to(ROOT))):
+                explain = raw.split('data-explain>\n')[1].split('\n</div>\n')[0]
+                self.assertNotIn('data-step-output', raw.replace(explain, ''))
+                found = re.findall(r'<p( data-changed="([^"]*)")?>(.*?)</p>\n<pre class="[^"]*" data-step-output>', explain)
+                # One block, right below its line.
+                self.assertEqual(len(found), explain.count('data-step-output'))
+                self.assertLessEqual(len(found), 1)
+                for has, words, lead in found:
+                    blocks += 1
+                    if lead == 'The program prints:':
+                        self.assertFalse(has)
+                        continue
+                    self.assertTrue(words.startswith('You changed the example. '), lead)
+                    self.assertNotIn('<', words)
+        self.assertEqual(blocks, 259)
 
     def test_no_step_sends_the_learner_back(self):
         """A hint or a goal never tells the learner to look at an earlier step: that step is closed."""
