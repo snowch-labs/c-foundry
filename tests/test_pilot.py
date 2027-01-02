@@ -624,8 +624,12 @@ class PilotContent(unittest.TestCase):
                 block = re.search(r'<pre class="output has-output" data-step-output>(.*?)</pre>', explain, re.S)
                 if re.search(r'<article [^>]*data-debugger', raw):
                     # Output holds what GDB showed, and step 3 shows all of it. tests/gdb-real.cjs
-                    # compares it with the transcript on real Linux.
-                    self.assertRegex(explain, r'^<p data-changed="[^"]+">GDB showed:</p>\n<pre class="output has-output" data-step-output>(?:Reading symbols from \./program\.\.\.\n)?\(gdb\) ')
+                    # compares it with the transcript on real Linux. Its line names the commands that step 2 lists.
+                    commands = re.search(r'<article [^>]*data-lines="([^"]+)"', raw)[1].split(', then ')
+                    said = ', '.join(commands[:-1]) + ' and ' + commands[-1]
+                    self.assertRegex(explain, '^' + re.escape(f'<p data-changed="You changed the example. With the given program, when you type {said}, GDB shows:">'
+                                                              f'When you type {said}, GDB shows:</p>') +
+                                     r'\n<pre class="output has-output" data-step-output>(?:Reading symbols from \./program\.\.\.\n)?\(gdb\) ')
                     continue
                 # A message of the compiler or the linker, in a block of code. tests/your-run-real.cjs compares
                 # the whole block of 1.4 and of 14.3 with what GCC prints in the guest; tests/pilot-real-browser.cjs
