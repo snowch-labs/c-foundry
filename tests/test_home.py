@@ -28,6 +28,30 @@ class HomeContents(unittest.TestCase):
                          'Run python3 -B contents.py')
         self.assertIn('<a href="/">All courses</a></p>\n</main>', home)
 
+    def test_a_title_names_the_processor_extension_that_the_lesson_uses(self):
+        """In the chapters on SIMD and on compact columns. The name is that of the flag that the program asks the processor for;
+        SSE2 needs no question, as every 64-bit processor has it. The two BMI2 instructions are named as well."""
+        named = 0
+        for chapter in CHAPTERS[CHAPTERS.index('lanes'):CHAPTERS.index('half-floats') + 1]:
+            for path in sorted((ROOT/'site/chapters'/chapter).glob('lesson-*/index.html')):
+                page = path.read_text()
+                title = unescape(re.search(r'<h1[^>]*>(.*?)</h1>', page).group(1))
+                example = unescape(re.search(r'<textarea[^>]*>(.*?)</textarea>', page, re.S).group(1))
+                flag = re.search(r'target\("([\w.]+)"', example)
+                with self.subTest(title):
+                    name = None
+                    if flag:
+                        self.assertRegex(example, r'__builtin_cpu_supports\(\s*"%s"\)' % re.escape(flag[1]))
+                        bits = re.search(r'\b_(pdep|pext)_u', example)
+                        name = (flag[1] + (' ' + bits[1] if bits else '')).upper()
+                    elif re.search(r'\b_mm_\w+\(', example):
+                        # The program of 37.5 has a version for ARM beside it, which #if leaves out here.
+                        name = 'SSE2 and NEON' if 'arm_neon.h' in example else 'SSE2'
+                    found = re.search(r' \(((?:SSE|SSSE|AVX|BMI|LZCNT|MOVBE|F16C)[^)]*)\)$', title)
+                    self.assertEqual(found and found[1], name)
+                    named += name is not None
+        self.assertEqual(named, 26)
+
     def test_the_page_lists_chapters_and_has_the_lessons_as_data(self):
         home = (ROOT/'site/index.html').read_text()
         main = home[home.index(contents.START):home.index(contents.END)]

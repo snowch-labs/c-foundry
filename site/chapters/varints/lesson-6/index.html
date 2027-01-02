@@ -4,24 +4,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>42.6 Wrong, and no message · Chapter 42 · C Foundry</title>
+<title>42.6 Wrong, and no message (LZCNT) · Chapter 42 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6476cb8cb654">
+<script src="../../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 42: Numbers of any length</a> <span>Lesson 6 of 6</span></p>
 <article id="lesson-6" data-lesson="varints-6" data-compiler="gcc" data-needs="simd" data-files class="pilot-lesson">
-<h1 aria-describedby="lesson-place">42.6 Wrong, and no message</h1>
+<h1 aria-describedby="lesson-place">42.6 Wrong, and no message (LZCNT)</h1>
 <div class="intro">
 <p>PDEP stops a program on a processor without BMI2, with Illegal instruction. That is bad, but nobody can miss it. LZCNT is worse. A processor without it knows the same bytes as an older instruction, BSR, and runs that one.</p>
 <p>BSR gives the place of the highest 1, and not the number of zeros in front. No processor of this kind is here, so old_one, in zeros.c, works out what BSR would give. main uses both answers as if they came from LZCNT.</p>
@@ -233,7 +233,7 @@ int main(void) {
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 42.5 The width in one step</a><a rel="next" href="../task/">Next: Chapter 42 task: ids in one byte each</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 42.5 The width in one step (LZCNT)</a><a rel="next" href="../task/">Next: Chapter 42 task: ids in one byte each</a></nav>
 </main>
 <footer>
 <details class="source-details">

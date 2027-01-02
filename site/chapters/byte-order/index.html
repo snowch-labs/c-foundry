@@ -7,16 +7,16 @@
 <title>Chapter 43: Files from other machines · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
@@ -25,8 +25,8 @@
 <ol class="lessons">
 <li id="lesson-1" data-moved data-lesson="byte-order-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">43.1</span> <span class="what"><span class="name">The same bytes, another number</span> <span class="objective">See in which order a processor keeps the bytes of a number, and what happens when a file has the other order.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-2" data-moved data-lesson="byte-order-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">43.2</span> <span class="what"><span class="name">Turn a number around</span> <span class="objective">Turn the bytes of a number around with shifts, and with the instruction BSWAP.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-3" data-moved data-lesson="byte-order-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">43.3</span> <span class="what"><span class="name">Load and turn in one</span> <span class="objective">Let GCC use MOVBE in one function, call it only on a processor that has it, and see that it is really there.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-4" data-moved data-lesson="byte-order-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">43.4</span> <span class="what"><span class="name">Four numbers at once</span> <span class="objective">Move the 16 bytes of a register to places of your choice, and turn four numbers around in one step.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-3" data-moved data-lesson="byte-order-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">43.3</span> <span class="what"><span class="name">Load and turn in one (MOVBE)</span> <span class="objective">Let GCC use MOVBE in one function, call it only on a processor that has it, and see that it is really there.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-4" data-moved data-lesson="byte-order-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">43.4</span> <span class="what"><span class="name">Four numbers at once (SSSE3)</span> <span class="objective">Move the 16 bytes of a register to places of your choice, and turn four numbers around in one step.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-5" data-moved data-lesson="byte-order-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">43.5</span> <span class="what"><span class="name">A mark that tells the order</span> <span class="objective">Start a file with a number that shows the order of its bytes, and turn the rest only if it is needed.</span></span><span class="state" data-state></span></a></li>
 <li id="chapter-task" data-moved data-lesson="byte-order-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">A file in either order</span> <span class="objective">Let the database read a file of another program, whichever order its bytes are in.</span></span><span class="state" data-state></span></a></li>
 <li id="write-it-yourself" data-optional data-lesson="byte-order-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: four bytes, two numbers</span> <span class="objective">Start from an empty file: take four bytes at a time, and show the number that each kind of machine sees in them.</span></span> <span class="state" data-state></span></a></li>

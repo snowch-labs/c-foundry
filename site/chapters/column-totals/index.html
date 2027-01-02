@@ -7,24 +7,24 @@
 <title>Chapter 40: Adding up a column · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
 <h1>Chapter 40: Adding up a column</h1>
 <p class="lead">Answer one query with a plain loop and with SIMD, and compare the results and the steps.</p>
 <ol class="lessons">
-<li id="lesson-1" data-moved data-lesson="column-totals-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">40.1</span> <span class="what"><span class="name">The mask decides what is added</span> <span class="objective">Add up only the chosen numbers, without an if and without row numbers.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-2" data-moved data-lesson="column-totals-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">40.2</span> <span class="what"><span class="name">Count with the mask</span> <span class="objective">Count the chosen rows by subtracting the mask.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-1" data-moved data-lesson="column-totals-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">40.1</span> <span class="what"><span class="name">The mask decides what is added (SSE2)</span> <span class="objective">Add up only the chosen numbers, without an if and without row numbers.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="column-totals-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">40.2</span> <span class="what"><span class="name">Count with the mask (SSE2)</span> <span class="objective">Count the chosen rows by subtracting the mask.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-3" data-moved data-lesson="column-totals-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">40.3</span> <span class="what"><span class="name">No row, or a row with 0</span> <span class="objective">Tell a result of 0 from a question that found no row.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-4" data-moved data-lesson="column-totals-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">40.4</span> <span class="what"><span class="name">Count all the steps</span> <span class="objective">Compare two ways fairly, with the work that comes before the first answer.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-5" data-moved data-lesson="column-totals-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">40.5</span> <span class="what"><span class="name">Steps are not time</span> <span class="objective">Explain why four times fewer steps are not four times less time, and what else costs time.</span></span><span class="state" data-state></span></a></li>

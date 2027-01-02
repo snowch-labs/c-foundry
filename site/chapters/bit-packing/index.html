@@ -7,16 +7,16 @@
 <title>Chapter 41: Packing numbers into bits · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
@@ -26,9 +26,9 @@
 <li id="lesson-1" data-moved data-lesson="bit-packing-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">41.1</span> <span class="what"><span class="name">How many bits a number needs</span> <span class="objective">Find the smallest number of bits that every value of a column fits in.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-2" data-moved data-lesson="bit-packing-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">41.2</span> <span class="what"><span class="name">Side by side, without gaps</span> <span class="objective">Put several small values into one number, and take each of them out again.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-3" data-moved data-lesson="bit-packing-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">41.3</span> <span class="what"><span class="name">A value in two bytes</span> <span class="objective">Find a packed value in an array of bytes, also when it starts in one byte and ends in the next.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-4" data-moved data-lesson="bit-packing-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">41.4</span> <span class="what"><span class="name">Spread bits with one instruction</span> <span class="objective">Put packed bits into places of your choice with PDEP, on a processor that has it.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-5" data-moved data-lesson="bit-packing-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">41.5</span> <span class="what"><span class="name">Eight ages at once</span> <span class="objective">Unpack a group of eight ages from 7 bytes, and read the bytes of the result as an array.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-6" data-moved data-lesson="bit-packing-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">41.6</span> <span class="what"><span class="name">Collect the bits again</span> <span class="objective">Pack values with PEXT, the opposite of PDEP, and check it against the plain version.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-4" data-moved data-lesson="bit-packing-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">41.4</span> <span class="what"><span class="name">Spread bits with one instruction (BMI2 PDEP)</span> <span class="objective">Put packed bits into places of your choice with PDEP, on a processor that has it.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="bit-packing-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">41.5</span> <span class="what"><span class="name">Eight ages at once (BMI2 PDEP)</span> <span class="objective">Unpack a group of eight ages from 7 bytes, and read the bytes of the result as an array.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-6" data-moved data-lesson="bit-packing-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">41.6</span> <span class="what"><span class="name">Collect the bits again (BMI2 PEXT)</span> <span class="objective">Pack values with PEXT, the opposite of PDEP, and check it against the plain version.</span></span><span class="state" data-state></span></a></li>
 <li id="chapter-task" data-moved data-lesson="bit-packing-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">The ages in a small file</span> <span class="objective">Let the database write its ages in 7 bits each, and read them back eight at a time.</span></span><span class="state" data-state></span></a></li>
 <li id="write-it-yourself" data-optional data-lesson="bit-packing-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: ten numbers in one</span> <span class="objective">Start from an empty file: keep up to ten small numbers in one number of 64 bits, and show any of them.</span></span> <span class="state" data-state></span></a></li>
 </ol>

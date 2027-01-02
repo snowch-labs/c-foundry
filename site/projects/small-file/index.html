@@ -1,0 +1,2364 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Project: a table in a small file · C Foundry</title>
+<meta name="c-foundry-base" content="../../">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
+<header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../../">Contents</a> <span>Part 8: Compact columns</span></p>
+<article id="part-project" data-lesson="part-8-project" data-timeout="10" data-typed="text" data-compiler="gcc" data-needs="simd" data-files="small.c" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Project: a table in a small file</h1>
+<div class="intro">
+<p>In this project you store the table of the club in as few bytes as you can, with the ideas of Part 8. The table has whole numbers, names and, new here, a height in metres. You write the file, read it back, and show that every id, name and age is unchanged. The heights lose a little, and your program says how much. The result is a number: the size of your file, beside the size of a file as in <a href="../../chapters/saving/lesson-6/">Lesson 30.6</a>.</p>
+<p>The program has five files. main.c asks for commands. rows.c keeps the table and writes club.db, the file of Chapter 30: 16 bytes for each member, and 4 more for the height. half.c makes halves, as in Chapter 44. club.h says what each file gives the others. These four are given, and right. small.c is yours: it puts the same table into club.col, column by column, and reads it back. It works already, but it is hardly smaller, and it trusts every file. You change it in five steps. After each step the program runs, and the page checks your work. The project is optional. You can stop at any time, because your program is kept in this browser.</p>
+</div>
+<h2>What your finished program can do</h2>
+<div class="wanted-output"><pre>What now? <b class="program-typed">fill</b>
+Members? <b class="program-typed">30</b>
+Members: 30
+What now? <b class="program-typed">save</b>
+As in Chapter 30: 613 bytes
+Small: 275 bytes
+Halves, F16C: fours 7, alone 2
+What now? <b class="program-typed">check</b>
+The file has the same 30 members
+Largest error of a height: 0.000469 m
+Halves, F16C: fours 7, alone 2
+What now? <b class="program-typed">change</b>
+Byte? <b class="program-typed">20</b>
+Value? <b class="program-typed">0</b>
+What now? <b class="program-typed">check</b>
+Refused: damaged or cut short
+What now? <b class="program-typed">stop</b></pre></div>
+<p>This page compares sizes and not times. Its Linux runs on a processor that a program in your browser imitates, so a time here would say little about a real one. The size of a file is the same everywhere.</p>
+<p>More commands help you test. <code>add</code> adds one member, and <code>fill</code> as many as you ask for. <code>load</code> puts the table of club.col in place of the one in memory, and <code>show</code> shows it. <code>bytes</code> shows the first 60 bytes of club.col. <code>change</code>, <code>cut</code> and <code>seal</code> harm club.col on purpose, and <code>old</code> pretends that the processor is an old one.</p>
+<div class="table-box"><table><caption>Every byte of the finished club.col for two members: Ana, id 7, 34 years old, 1.72 m, and Jo, id 3, 19 years old, 2.05 m</caption><thead><tr><th scope="col">Bytes</th><th scope="col">What they say</th><th scope="col">Step</th></tr></thead><tbody><tr><td>67 67 79 76 3</td><td>The letters C C O L, and the version</td><td>1</td></tr>
+<tr><td>1 2</td><td><code>MARK</code>: the highest byte comes first</td><td>1</td></tr>
+<tr><td>0 2</td><td>Two members</td><td>1</td></tr>
+<tr><td>3 31</td><td>The ids 7 and 3, in 3 bits each</td><td>2</td></tr>
+<tr><td>7 3 2</td><td>The names: 7 bytes follow, lengths 3 and 2</td><td>3</td></tr>
+<tr><td>65 110 97 74 111</td><td>The letters of Ana and Jo</td><td>3</td></tr>
+<tr><td>6 226 4</td><td>The ages 34 and 19, in 6 bits each</td><td>2</td></tr>
+<tr><td>62 225 64 26</td><td>The heights 1.72 m and 2.05 m, as halves</td><td>4</td></tr>
+<tr><td>21</td><td>The check byte</td><td>5</td></tr></tbody></table></div>
+<ol class="steps project-steps">
+<li class="step">
+<h2 class="step-title"><span class="step-name">Say what the file is</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>As given, club.col starts with the number of members, and every number lies as in memory. A reader cannot tell whose file it is, or in which order its bytes are (<a href="../../chapters/byte-order/lesson-1/">Lesson 43.1</a>). Give the file a start of 9 bytes: the letters C C O L and the version 3, then <code>MARK</code>, then how many members there are. <code>MARK</code> and the number of members take 2 bytes each.</p>
+<p>From now on, a number of 2 or 4 bytes has its highest byte first, on every machine. Shifts do that, as in <a href="../../chapters/bits-bytes/lesson-6/">Lesson 12.6</a>. The compact files of Chapters 41 and 42 have the versions 1 and 2. First of all, <code>read_small</code> hands back <code>DAMAGED</code> for a file of fewer than 9 bytes. Then it refuses a file with other letters, then one with another version, then one whose mark is not <code>MARK</code>. <a href="../../chapters/byte-order/lesson-5/">Lesson 43.5</a> turned a file in the other order around. This file has one fixed order, so its reader refuses any other.</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">7</b>
+Name? <b class="program-typed">Ana</b>
+Age? <b class="program-typed">34</b>
+Height in cm? <b class="program-typed">172</b>
+What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">3</b>
+Name? <b class="program-typed">Jo</b>
+Age? <b class="program-typed">19</b>
+Height in cm? <b class="program-typed">205</b>
+What now? <b class="program-typed">save</b>
+As in Chapter 30: 53 bytes
+Small: 49 bytes
+What now? <b class="program-typed">bytes</b>
+67 67 79 76 3 1 2 0 2 0
+0 0 7 0 0 0 3 65 110 97
+0 0 0 0 0 74 111 0 0 0
+0 0 0 0 0 0 34 0 0 0
+19 63 220 40 246 64 3 51 51
+Bytes: 49
+What now? <b class="program-typed">check</b>
+The file has the same 2 members
+Largest error of a height: 0.000000 m
+What now? <b class="program-typed">stop</b></pre></div>
+<p>1 2 is <code>MARK</code>, and 0 2 are the two members. 0 0 0 7 is the first id.</p>
+<details class="step-more"><summary>Hint 1</summary><p>Write <code>put2</code> and <code>get2</code> with <code>put1</code> and <code>get1</code>. The high byte of x is <code>x &gt;&gt; 8</code>. To read it back, move the first byte 8 bits to the left, and add the second one with <code>|</code>.</p></details><details class="step-more"><summary>Hint 2</summary><p>In <code>put4</code>, put the 4 bytes of x with shifts of 24, 16, 8 and 0. In <code>get4</code>, move x 8 bits to the left before each new byte.</p></details><details class="step-more"><summary>Hint 3</summary><p>The 5 bytes of the letters and the version fit in an array <code>start</code>. <code>read_small</code> compares the first 4 with it and hands back <code>NOT_OURS</code>, then the fifth, for <code>VERSION</code>, then <code>MARK</code>, for <code>ORDER</code>. A file of fewer than 9 bytes is <code>DAMAGED</code>.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above put4:</p><div class="project-code"><pre class="code-block">// start: the 5 bytes C C O L 3
+
+static void put2(uint8_t *b, int *at,
+                 int x) {
+    // the high byte, then the low one
+}
+
+static int get2(uint8_t *b,
+                int *at) {
+    // the high byte, moved up
+    // with the low byte
+}</pre></div><p>In write_small, in place of the number of members:</p><div class="project-code"><pre class="code-block">    // the 5 bytes of start
+    // MARK, in 2 bytes
+    // how many members, in 2 bytes</pre></div><p>In read_small:</p><div class="project-code"><pre class="code-block">    // fewer than 9 bytes? DAMAGED
+    // other letters? NOT_OURS
+    // another version? VERSION
+    // not MARK? ORDER
+    // how many members, from 2 bytes</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "7", "Ana", "34", "172", "add", "3", "Jo", "19", "205", "save", "bytes", "check", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 53 bytes\nSmall: 49 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 2 0\n0 0 7 0 0 0 3 65 110 97\n0 0 0 0 0 74 111 0 0 0\n0 0 0 0 0 0 34 0 0 0\n19 63 220 40 246 64 3 51 51\nBytes: 49\nWhat now? ", "The file has the same 2 members\nLargest error of a height: 0.000000 m\nWhat now? ", ""]}, {"lines": ["fill", "5", "save", "change", "3", "77", "check", "change", "3", "76", "change", "4", "2", "check", "change", "4", "3", "change", "5", "2", "change", "6", "1", "check", "change", "5", "1", "change", "6", "2", "check", "cut", "5", "check", "cut", "0", "check", "stop"], "turns": ["What now? ", "Members? ", "Members: 5\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 109 bytes\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Refused: not our file\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Refused: another version\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Refused: the other byte order\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "The file has the same 5 members\nLargest error of a height: 0.000000 m\nWhat now? ", "Bytes? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "Bytes? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", ""]}, {"lines": ["save", "bytes", "load", "stop"], "turns": ["What now? ", "As in Chapter 30: 13 bytes\nSmall: 9 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 0\nBytes: 9\nWhat now? ", "Members: 0\nWhat now? ", ""]}, {"lines": ["fill", "120", "save", "check", "bytes", "stop"], "turns": ["What now? ", "Members? ", "Members: 120\nWhat now? ", "As in Chapter 30: 2413 bytes\nSmall: 2409 bytes\nWhat now? ", "The file has the same 120 members\nLargest error of a height: 0.000000 m\nWhat now? ", "67 67 79 76 3 1 2 0 120 0\n0 0 8 0 0 0 16 0 0 0\n24 0 0 0 32 0 0 0 40 0\n0 0 48 0 0 0 56 0 0 0\n64 0 0 0 72 0 0 0 80 0\n0 0 88 0 0 0 96 0 0 0\nBytes: 2409\nWhat now? ", ""]}, {"lines": ["fill", "4", "save", "fill", "5", "check", "load", "show", "stop"], "turns": ["What now? ", "Members? ", "Members: 4\nWhat now? ", "As in Chapter 30: 93 bytes\nSmall: 89 bytes\nWhat now? ", "Members? ", "Members: 5\nWhat now? ", "The file has other members\nWhat now? ", "Members: 4\nWhat now? ", "8 Ben 25 1.61 m\n16 Charlie 32 1.72 m\n24 Jo 39 1.83 m\n32 Lena 46 1.94 m\nMembers: 4\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: 53 bytes\nSmall: 44 bytes\n"><span>club.col has 5 bytes fewer than the page wanted. Does <code>write_small</code> first put the 5 bytes of <code>start</code>, and then <code>MARK</code> and the number of members, each with <code>put2</code>?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: \d+ bytes\nSmall: "><span>The start takes 9 bytes: 5 for the letters and the version, 2 for <code>MARK</code> and 2 for how many members. Each other number still takes 4 bytes, and each name 8. Is a part missing, or there twice?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:\d+[ \n])+Bytes: \d+\n"><span>The size is right, but the bytes are not. Compare them with the example, from the left: 67 67 79 76 for C C O L, 3 for the version, 1 2 for <code>MARK</code>, and 0 2 for two members. Does <code>put2</code> put the highest byte first? Does <code>put4</code>?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])The file has the same \d+ members\n" data-when-turn="^(?:7|14|24)$"><span><code>read_small</code> took a file whose start was changed. Does it look at the 4 letters, then at the version, then at <code>MARK</code>, before it reads anything else?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused: [^\n]+\n" data-when-turn="^(?:7|14|24|34|37)$"><span><code>read_small</code> refused the file with another reason than the page wanted. Other letters give <code>NOT_OURS</code>, then another version gives <code>VERSION</code>, and then a mark that is not <code>MARK</code> gives <code>ORDER</code>. A file of fewer than 9 bytes gives <code>DAMAGED</code> before all that.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused: "><span><code>read_small</code> refused a file that is right. Does it read the letters, the version, <code>MARK</code> and the number of members in the order in which <code>write_small</code> puts them, each once?</span></template>
+<template data-hint-general><span>club.col starts with C C O L, the version 3, <code>MARK</code> and the number of members, 9 bytes in all. A number of 2 or 4 bytes has its highest byte first. A file with another start is refused.</span></template>
+<template data-task-pass><span>The first 9 bytes now say whose file it is, which version, and in which order its bytes lie. The same bytes come out on every machine, because shifts work on the number and not on its bytes in memory. The file has grown by 5 bytes. The next steps win back much more.</span></template>
+<template data-answer><p>Above <code>put4</code>:</p>
+<div class="project-code"><pre class="code-block">static uint8_t start[5] = {'C', 'C',
+                           'O', 'L',
+                           3};</pre></div>
+<div class="project-code"><pre class="code-block">// A number in 2 bytes
+static void put2(uint8_t *b, int *at,
+                 int x) {
+    put1(b, at, x &gt;&gt; 8);
+    put1(b, at, x);
+}
+
+static int get2(uint8_t *b,
+                int *at) {
+    int high = get1(b, at);
+    return high &lt;&lt; 8 | get1(b, at);
+}</pre></div>
+<p><code>put4</code> and <code>get4</code> should be:</p>
+<div class="project-code"><pre class="code-block">// A number in 4 bytes
+static void put4(uint8_t *b, int *at,
+                 uint32_t x) {
+    for (int i = 3; i &gt;= 0; i--) {
+        put1(b, at, x &gt;&gt; (8 * i));
+    }
+}
+
+static uint32_t get4(uint8_t *b,
+                     int *at) {
+    uint32_t x = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        x = x &lt;&lt; 8 | get1(b, at);
+    }
+    return x;
+}</pre></div>
+<p>In <code>write_small</code>, in place of the line with <code>put4</code>:</p>
+<div class="project-code"><pre class="code-block">    for (int i = 0; i &lt; 5; i++) {
+        put1(b, &amp;at, start[i]);
+    }
+    put2(b, &amp;at, MARK);
+    put2(b, &amp;at, t-&gt;n);</pre></div>
+<p><code>read_small</code> should start like this:</p>
+<div class="project-code"><pre class="code-block">    if (size &lt; 9) {
+        return DAMAGED;
+    }
+    int at = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        if (get1(b, &amp;at) != start[i]) {
+            return NOT_OURS;
+        }
+    }
+    if (get1(b, &amp;at) != start[4]) {
+        return VERSION;
+    }
+    if (get2(b, &amp;at) != MARK) {
+        return ORDER;
+    }
+    struct table u = {0};
+    u.n = get2(b, &amp;at);
+    if (u.n &gt; 120) {</pre></div>
+<p>The rest of it stays. <code>get2</code> gives no number below 0, so the question for that can go.</p></template>
+</div>
+</li>
+<li class="step">
+<h2 class="step-title"><span class="step-name">Ids and ages in few bits</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>No id here needs 32 bits, and no age does. Find how many bits the largest number of the column needs, as in <a href="../../chapters/bit-packing/lesson-1/">Lesson 41.1</a>. Put that width in one byte, and after it the numbers side by side, as in <a href="../../chapters/bit-packing/lesson-2/">Lesson 41.2</a>. Number i starts at bit i * width. Bit 0 is the lowest bit of the first byte. The last byte is filled up with 0. Do this in <code>put_numbers</code> and <code>get_numbers</code>, so that it holds for the ids and for the ages.</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">7</b>
+Name? <b class="program-typed">Ana</b>
+Age? <b class="program-typed">34</b>
+Height in cm? <b class="program-typed">172</b>
+What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">3</b>
+Name? <b class="program-typed">Jo</b>
+Age? <b class="program-typed">19</b>
+Height in cm? <b class="program-typed">205</b>
+What now? <b class="program-typed">save</b>
+As in Chapter 30: 53 bytes
+Small: 38 bytes
+What now? <b class="program-typed">bytes</b>
+67 67 79 76 3 1 2 0 2 3
+31 65 110 97 0 0 0 0 0 74
+111 0 0 0 0 0 0 6 226 4
+63 220 40 246 64 3 51 51
+Bytes: 38
+What now? <b class="program-typed">check</b>
+The file has the same 2 members
+Largest error of a height: 0.000000 m
+What now? <b class="program-typed">stop</b></pre></div>
+<p>The byte 3 after 0 2 is the width of the ids 7 and 3. Together they are 31: 7, and 3 moved 3 bits to the left. The ages 34 and 19 need 6 bits each, so they take 2 bytes: 6 is their width, and 226 4 holds both.</p>
+<details class="step-more"><summary>Hint 1</summary><p>The width: start with 0, and for each number, while <code>a[i] &gt;&gt; w</code> is not 0, add 1 to w.</p></details><details class="step-more"><summary>Hint 2</summary><p>The ids of a large table need 10 bits, so a number can lie in 2 bytes. Go bit by bit, and you need not ask where a number ends: bit k of the column belongs to number <code>k / w</code>, and is its bit <code>k % w</code>. In the file it is bit <code>k % 8</code> of byte <code>k / 8</code>.</p></details><details class="step-more"><summary>Hint 3</summary><p>n numbers of w bits need <code>(n * w + 7) / 8</code> bytes. Set them to 0 before you put in any bit with <code>|=</code>. Move <code>*at</code> on by that many bytes, in both functions.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>In put_numbers:</p><div class="project-code"><pre class="code-block">    // w: the width of the largest
+    //    number. Put it in 1 byte.
+    // set the bytes you need to 0
+    // for each bit k of n * w bits:
+    //     take it from a[k / w]
+    //     put it in byte k / 8
+    // go on behind those bytes</pre></div><p>In get_numbers:</p><div class="project-code"><pre class="code-block">    // w: the width, from 1 byte
+    // set each number to 0
+    // for each bit k of n * w bits:
+    //     take it from byte k / 8
+    //     put it in a[k / w]
+    // go on behind those bytes
+    // hand back 1</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "7", "Ana", "34", "172", "add", "3", "Jo", "19", "205", "save", "bytes", "check", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 53 bytes\nSmall: 38 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 2 3\n31 65 110 97 0 0 0 0 0 74\n111 0 0 0 0 0 0 6 226 4\n63 220 40 246 64 3 51 51\nBytes: 38\nWhat now? ", "The file has the same 2 members\nLargest error of a height: 0.000000 m\nWhat now? ", ""]}, {"lines": ["fill", "30", "save", "check", "stop"], "turns": ["What now? ", "Members? ", "Members: 30\nWhat now? ", "As in Chapter 30: 613 bytes\nSmall: 428 bytes\nWhat now? ", "The file has the same 30 members\nLargest error of a height: 0.000000 m\nWhat now? ", ""]}, {"lines": ["add", "1", "Ana", "0", "100", "add", "2", "Ben", "0", "150", "add", "3", "Jo", "0", "250", "save", "bytes", "check", "load", "show", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 73 bytes\nSmall: 48 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 3 2\n57 65 110 97 0 0 0 0 0 66\n101 110 0 0 0 0 0 74 111 0\n0 0 0 0 0 0 63 128 0 0\n63 192 0 0 64 32 0 0\nBytes: 48\nWhat now? ", "The file has the same 3 members\nLargest error of a height: 0.000000 m\nWhat now? ", "Members: 3\nWhat now? ", "1 Ana 0 1.00 m\n2 Ben 0 1.50 m\n3 Jo 0 2.50 m\nMembers: 3\nWhat now? ", ""]}, {"lines": ["fill", "120", "save", "check", "stop"], "turns": ["What now? ", "Members? ", "Members: 120\nWhat now? ", "As in Chapter 30: 2413 bytes\nSmall: 1706 bytes\nWhat now? ", "The file has the same 120 members\nLargest error of a height: 0.000000 m\nWhat now? ", ""]}, {"lines": ["add", "999", "Zoe", "120", "50", "add", "1", "Ana", "1", "51", "add", "512", "Ben", "64", "52", "save", "bytes", "check", "load", "show", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 73 bytes\nSmall: 54 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 3 10\n231 7 0 32 90 111 101 0 0 0\n0 0 65 110 97 0 0 0 0 0\n66 101 110 0 0 0 0 0 7 248\n0 16 63 0 0 0 63 2 143 92\n63 5 30 184\nBytes: 54\nWhat now? ", "The file has the same 3 members\nLargest error of a height: 0.000000 m\nWhat now? ", "Members: 3\nWhat now? ", "999 Zoe 120 0.50 m\n1 Ana 1 0.51 m\n512 Ben 64 0.52 m\nMembers: 3\nWhat now? ", ""]}, {"lines": ["save", "bytes", "check", "stop"], "turns": ["What now? ", "As in Chapter 30: 13 bytes\nSmall: 11 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 0 0\n0\nBytes: 11\nWhat now? ", "The file has the same 0 members\nLargest error of a height: 0.000000 m\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: 53 bytes\nSmall: 49 bytes\n"><span>The ids and the ages still take 4 bytes each. Do <code>put_numbers</code> and <code>get_numbers</code> use the width of the column?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: \d+ bytes\nSmall: "><span>The size is not the one that the page wanted. A column takes 1 byte for the width and <code>(n * w + 7) / 8</code> bytes for the numbers. Is w as small as it can be: 3 for the ids 7 and 3? Do both functions move <code>*at</code> on by the same number of bytes?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:\d+[ \n])+Bytes: \d+\n"><span>The size is right, but the bytes are not. Number 0 has the lowest bits of the first byte, and the next number follows at once: 7 and 3 are 7 + 3 * 8, which is 31. Were the bytes 0 before you put in the first bit?</span></template>
+<template data-hint-general><span>A column of whole numbers is one byte with the width, and then the numbers side by side in that many bits each. <code>check</code> finds the same members as before.</span></template>
+<template data-task-pass><span>An age that took 4 bytes takes at most 7 bits now, and an id at most 10. If all numbers of a column are 0, the whole column is one byte. Chapter 41 knew the width, 7, when it was written. This file carries its own width, so it can hold any column of whole numbers that are 0 or more.</span></template>
+<template data-answer><p><code>put_numbers</code> should be:</p>
+<div class="project-code"><pre class="code-block">// A column of n whole numbers: the
+// width, then the numbers in that
+// many bits each
+static void put_numbers(uint8_t *b,
+                        int *at,
+                        int *a,
+                        int n) {
+    int w = 0;
+    for (int i = 0; i &lt; n; i++) {
+        while (a[i] &gt;&gt; w != 0) {
+            w++;
+        }
+    }
+    put1(b, at, w);
+    int size = (n * w + 7) / 8;
+    for (int i = 0; i &lt; size; i++) {
+        b[*at + i] = 0;
+    }
+    for (int i = 0; i &lt; n * w; i++) {
+        // Bit i % w of number i / w
+        int bit = a[i / w] &gt;&gt; (i % w);
+        bit = bit &amp; 1;
+        b[*at + i / 8] |=
+            bit &lt;&lt; (i % 8);
+    }
+    *at = *at + size;
+}</pre></div>
+<p>and <code>get_numbers</code>:</p>
+<div class="project-code"><pre class="code-block">static int get_numbers(uint8_t *b,
+                       int *at,
+                       int *a,
+                       int n) {
+    int w = get1(b, at);
+    for (int i = 0; i &lt; n; i++) {
+        a[i] = 0;
+    }
+    for (int i = 0; i &lt; n * w; i++) {
+        int bit = b[*at + i / 8] &gt;&gt;
+                  (i % 8);
+        bit = bit &amp; 1;
+        a[i / w] |= bit &lt;&lt; (i % w);
+    }
+    *at = *at + (n * w + 7) / 8;
+    return 1;
+}</pre></div>
+<p>This is the plain way, bit by bit, and it works for every width. <a href="../../chapters/bit-packing/lesson-5/">Lesson 41.5</a> opens 8 numbers at once, but only when each has at most 8 bits, and the ids here can have 10.</p></template>
+</div>
+</li>
+<li class="step">
+<h2 class="step-title"><span class="step-name">Names as long as they are</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>A name takes 8 bytes, and Jo needs 2. Store the length of each name as a varint, as in <a href="../../chapters/varints/lesson-1/">Lesson 42.1</a>, first all lengths, then all letters, with nothing between them and no 0 at the end. In front of them comes one more varint: how many bytes the lengths and the letters take together. With it, a program that wants only the heights can jump over the names. For 30 members this number is above 127, so it needs 2 bytes.</p>
+<p><code>get_names</code> uses it too: when it has read the lengths and the letters, it compares how many bytes they took with this number. If the two differ, it hands back 0, and <code>read_small</code> refuses the file.</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">7</b>
+Name? <b class="program-typed">Ana</b>
+Age? <b class="program-typed">34</b>
+Height in cm? <b class="program-typed">172</b>
+What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">3</b>
+Name? <b class="program-typed">Jo</b>
+Age? <b class="program-typed">19</b>
+Height in cm? <b class="program-typed">205</b>
+What now? <b class="program-typed">save</b>
+As in Chapter 30: 53 bytes
+Small: 30 bytes
+What now? <b class="program-typed">bytes</b>
+67 67 79 76 3 1 2 0 2 3
+31 7 3 2 65 110 97 74 111 6
+226 4 63 220 40 246 64 3 51 51
+Bytes: 30
+What now? <b class="program-typed">check</b>
+The file has the same 2 members
+Largest error of a height: 0.000000 m
+What now? <b class="program-typed">stop</b></pre></div>
+<p>7 3 2 after the ids: 7 bytes follow, and the names have 3 and 2 letters. 65 110 97 is Ana, and 74 111 is Jo.</p>
+<details class="step-more"><summary>Hint 1</summary><p>Write <code>put_varint</code> and <code>get_varint</code> with <code>put1</code> and <code>get1</code> (<a href="../../chapters/varints/lesson-1/">Lesson 42.1</a> and <a href="../../chapters/varints/lesson-3/">Lesson 42.3</a>). A varint has 5 bytes at most, so <code>get_varint</code> can count to 5. Let it hand back 1, and 0 for a number that does not end.</p></details><details class="step-more"><summary>Hint 2</summary><p>How many bytes will the names take? You can add it up first, or put the lengths and the letters in an array of your own, with a place of its own, and copy it behind the number. 120 names need at most 960 bytes.</p></details><details class="step-more"><summary>Hint 3</summary><p><code>get_names</code> reads the number of bytes, then the lengths of all names into an array, and then the letters. A name in the table ends with a 0 that is not in the file: put it there. Keep the place behind the first number, so that you can say at the end how many bytes came after it.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above put_names:</p><div class="project-code"><pre class="code-block">static void put_varint(uint8_t *b,
+                       int *at,
+                       uint32_t x) {
+    // while x is above 127:
+    //     put 7 bits, and 128
+    //     move x 7 bits down
+    // put the rest
+}
+
+static int get_varint(uint8_t *b,
+                      int *at,
+                      uint32_t *x) {
+    // x is 0
+    // at most 5 times:
+    //     a byte v: its 7 bits go to
+    //     their place in x
+    //     v below 128? hand back 1
+    // hand back 0
+}</pre></div><p>In put_names:</p><div class="project-code"><pre class="code-block">    // c: room for 960 bytes
+    // in c: the length of each name
+    // in c: the letters of each name
+    // in b: how many bytes c has
+    // in b: the bytes of c</pre></div><p>In get_names:</p><div class="project-code"><pre class="code-block">    // how many bytes, as a varint
+    // the place behind it
+    // the length of each name
+    // for each name:
+    //     its letters, then a 0
+    // as many bytes as it said? 1,
+    // else 0</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "7", "Ana", "34", "172", "add", "3", "Jo", "19", "205", "save", "bytes", "check", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 53 bytes\nSmall: 30 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 2 3\n31 7 3 2 65 110 97 74 111 6\n226 4 63 220 40 246 64 3 51 51\nBytes: 30\nWhat now? ", "The file has the same 2 members\nLargest error of a height: 0.000000 m\nWhat now? ", ""]}, {"lines": ["fill", "30", "save", "check", "bytes", "change", "40", "145", "check", "change", "40", "143", "check", "stop"], "turns": ["What now? ", "Members? ", "Members: 30\nWhat now? ", "As in Chapter 30: 613 bytes\nSmall: 334 bytes\nWhat now? ", "The file has the same 30 members\nLargest error of a height: 0.000000 m\nWhat now? ", "67 67 79 76 3 1 2 0 30 8\n8 16 24 32 40 48 56 64 72 80\n88 96 104 112 120 128 136 144 152 160\n168 176 184 192 200 208 216 224 232 240\n144 1 3 7 2 4 4 3 3 3\n7 2 4 4 3 3 3 7 2 4\nBytes: 334\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", ""]}, {"lines": ["fill", "27", "save", "check", "stop"], "turns": ["What now? ", "Members? ", "Members: 27\nWhat now? ", "As in Chapter 30: 553 bytes\nSmall: 300 bytes\nWhat now? ", "The file has the same 27 members\nLargest error of a height: 0.000000 m\nWhat now? ", ""]}, {"lines": ["add", "1", "Charlie", "20", "180", "add", "2", "X", "30", "181", "save", "bytes", "check", "load", "show", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 53 bytes\nSmall: 33 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 2 2\n9 10 7 1 67 104 97 114 108 105\n101 88 5 212 3 63 230 102 102 63\n231 174 20\nBytes: 33\nWhat now? ", "The file has the same 2 members\nLargest error of a height: 0.000000 m\nWhat now? ", "Members: 2\nWhat now? ", "1 Charlie 20 1.80 m\n2 X 30 1.81 m\nMembers: 2\nWhat now? ", ""]}, {"lines": ["fill", "120", "save", "check", "load", "stop"], "turns": ["What now? ", "Members? ", "Members: 120\nWhat now? ", "As in Chapter 30: 2413 bytes\nSmall: 1313 bytes\nWhat now? ", "The file has the same 120 members\nLargest error of a height: 0.000000 m\nWhat now? ", "Members: 120\nWhat now? ", ""]}, {"lines": ["save", "bytes", "check", "stop"], "turns": ["What now? ", "As in Chapter 30: 13 bytes\nSmall: 12 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 0 0\n0 0\nBytes: 12\nWhat now? ", "The file has the same 0 members\nLargest error of a height: 0.000000 m\nWhat now? ", ""]}, {"lines": ["fill", "16", "save", "load", "show", "stop"], "turns": ["What now? ", "Members? ", "Members: 16\nWhat now? ", "As in Chapter 30: 333 bytes\nSmall: 184 bytes\nWhat now? ", "Members: 16\nWhat now? ", "8 Ben 25 1.61 m\n16 Charlie 32 1.72 m\n24 Jo 39 1.83 m\n32 Lena 46 1.94 m\n40 Omar 53 1.52 m\n48 Zoe 60 1.63 m\n56 Ana 67 1.74 m\n64 Ben 24 1.85 m\n72 Charlie 31 1.96 m\n80 Jo 38 1.54 m\n88 Lena 45 1.65 m\n96 Omar 52 1.76 m\n104 Zoe 59 1.87 m\n112 Ana 66 1.98 m\n120 Ben 23 1.56 m\n128 Charlie 30 1.67 m\nMembers: 16\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: 53 bytes\nSmall: 38 bytes\n"><span>The names still take 8 bytes each. Does <code>put_names</code> put the lengths, and then only the letters that a name has?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: \d+ bytes\nSmall: "><span>The size is not the one that the page wanted. For Ana and Jo the names take 8 bytes: 7 for how many bytes follow, the lengths 3 and 2, and 5 letters. For 30 members, how many bytes follow is above 127: does <code>put_varint</code> use a second byte then? Is there a 0 after a name that should not be there?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:\d+[ \n])+Bytes: \d+\n"><span>The size is right, but the bytes are not. The order is: how many bytes follow, then the lengths of all names, and then the letters of all names. A number above 127 has its lowest 7 bits in the first byte, and 128 added there.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused: "><span><code>read_small</code> refused a file that is right. Does <code>get_varint</code> put a number of 2 bytes together again, 7 bits from each? Does <code>get_names</code> count only the bytes behind the first number?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])The file has the same 30 members\n" data-when-turn="^(?:9|13)$"><span>The number in front of the names was changed here, and <code>read_small</code> took the file. Does <code>get_names</code> compare it with how many bytes the lengths and the letters took?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])The file has other members\n" data-when-turn="^9$"><span>The number in front of the names was changed here, and <code>read_small</code> took the file. Does <code>get_names</code> compare it with how many bytes the lengths and the letters took?</span></template>
+<template data-hint-general><span>The names are one varint for how many bytes follow, a varint for each length, and the letters of all names. <code>check</code> finds the same members as before.</span></template>
+<template data-task-pass><span>A name takes as many bytes as it has letters, and one for its length. Parquet, a kind of file for large tables, can store text in this way too: all lengths first, then all letters.</span></template>
+<template data-answer><p>Put <code>#include &lt;string.h&gt;</code> at the top, for <code>strlen</code>. Above <code>put_names</code>:</p>
+<div class="project-code"><pre class="code-block">// A number of any length: 7 bits in
+// each byte, the lowest first
+static void put_varint(uint8_t *b,
+                       int *at,
+                       uint32_t x) {
+    while (x &gt; 127) {
+        put1(b, at, (x &amp; 127) | 128);
+        x = x &gt;&gt; 7;
+    }
+    put1(b, at, x);
+}
+
+// 0 if it has more than 5 bytes
+static int get_varint(uint8_t *b,
+                      int *at,
+                      uint32_t *x) {
+    *x = 0;
+    for (int i = 0; i &lt; 5; i++) {
+        uint32_t v = get1(b, at);
+        *x |= (v &amp; 127) &lt;&lt; (7 * i);
+        if (v &lt; 128) {
+            return 1;
+        }
+    }
+    return 0;
+}</pre></div>
+<p><code>put_names</code> should be:</p>
+<div class="project-code"><pre class="code-block">static void put_names(uint8_t *b,
+                      int *at,
+                      struct table *t) {
+    // 120 names need at most 960
+    uint8_t c[960];
+    int size = 0;
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        put_varint(c, &amp;size,
+                   strlen(t-&gt;name[i]));
+    }
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        char *s = t-&gt;name[i];
+        for (int k = 0; s[k] != '\0';
+             k++) {
+            put1(c, &amp;size, s[k]);
+        }
+    }
+    put_varint(b, at, size);
+    for (int i = 0; i &lt; size; i++) {
+        put1(b, at, c[i]);
+    }
+}</pre></div>
+<p>and <code>get_names</code>:</p>
+<div class="project-code"><pre class="code-block">// 0 if the names take other bytes
+// than the number in front says
+static int get_names(uint8_t *b,
+                     int *at,
+                     struct table *t) {
+    uint32_t size;
+    uint32_t len[120];
+    get_varint(b, at, &amp;size);
+    int first = *at;
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        get_varint(b, at, &amp;len[i]);
+    }
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        int k = len[i];
+        t-&gt;name[i][k] = '\0';
+        for (int j = 0; j &lt; k; j++) {
+            t-&gt;name[i][j] =
+                get1(b, at);
+        }
+    }
+    uint32_t used = *at - first;
+    return used == size;
+}</pre></div>
+<p><code>size</code> is the place in <code>c</code>, so at the end it is how many bytes <code>c</code> has.</p></template>
+</div>
+</li>
+<li class="step">
+<h2 class="step-title"><span class="step-name">Heights in 16 bits</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>A height takes 4 bytes as a float. Store it as a half, as in <a href="../../chapters/half-floats/lesson-5/">Lesson 44.5</a>: 2 bytes, the highest first, as for <code>MARK</code>. half.c has both ways to make halves, one by one and with F16C, and counts what they do. Call them through <code>pack_half</code> and <code>open_half</code>. <code>pick_half</code> sets these two: to the plain versions, and to the fast ones only if the processor has F16C (<a href="../../chapters/processor-choice/lesson-3/">Lesson 37.3</a>). The command <code>old</code> pretends that the processor does not have it, and calls <code>pick_half</code> again.</p>
+<p>This is the one column that does not come back exactly. So let your program say how much it loses: <code>worst</code> hands back the largest difference between a height in the table and the same height from the file, whether the one from the file is larger or smaller.</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">7</b>
+Name? <b class="program-typed">Ana</b>
+Age? <b class="program-typed">34</b>
+Height in cm? <b class="program-typed">172</b>
+What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">3</b>
+Name? <b class="program-typed">Jo</b>
+Age? <b class="program-typed">19</b>
+Height in cm? <b class="program-typed">205</b>
+What now? <b class="program-typed">save</b>
+As in Chapter 30: 53 bytes
+Small: 26 bytes
+Halves, F16C: fours 0, alone 2
+What now? <b class="program-typed">bytes</b>
+67 67 79 76 3 1 2 0 2 3
+31 7 3 2 65 110 97 74 111 6
+226 4 62 225 64 26
+Bytes: 26
+What now? <b class="program-typed">check</b>
+The file has the same 2 members
+Largest error of a height: 0.000781 m
+Halves, F16C: fours 0, alone 2
+What now? <b class="program-typed">old</b>
+What now? <b class="program-typed">check</b>
+The file has the same 2 members
+Largest error of a height: 0.000781 m
+Halves, plain C: fours 0, alone 2
+What now? <b class="program-typed">stop</b></pre></div>
+<details class="step-more"><summary>Hint 1</summary><p>In <code>put_heights</code>, make an array of 120 numbers of type <code>uint16_t</code>, let <code>pack_half</code> fill it, and put each one with <code>put2</code>. <code>get_heights</code> goes the other way.</p></details><details class="step-more"><summary>Hint 2</summary><p><code>pick_half</code> sets both to the plain versions first, and changes both if <code>has_f16c()</code> is not 0, as in the <a href="../../chapters/half-floats/task/">Chapter 44 task</a>.</p></details><details class="step-more"><summary>Hint 3</summary><p>In <code>worst</code>, take the difference for each place. If it is below 0, turn its sign around. Keep the largest. <code>union bits</code>, <code>put4</code> and <code>get4</code> are not used any more: take them out, or GCC warns about them.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>In put_heights:</p><div class="project-code"><pre class="code-block">    // h: room for 120 halves
+    // n floats of f to halves
+    // each half in 2 bytes</pre></div><p>In get_heights:</p><div class="project-code"><pre class="code-block">    // h: room for 120 halves
+    // each half from 2 bytes
+    // n halves to floats in f
+    // hand back 1</pre></div><p>In pick_half:</p><div class="project-code"><pre class="code-block">    // both to the plain versions
+    // has F16C? both to the fast ones</pre></div><p>In worst:</p><div class="project-code"><pre class="code-block">    // most is 0
+    // for each place:
+    //     d: a[i] - b[i], without
+    //     its sign
+    //     above most? keep it
+    // hand back most</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "7", "Ana", "34", "172", "add", "3", "Jo", "19", "205", "save", "bytes", "check", "old", "check", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 53 bytes\nSmall: 26 bytes\nHalves, F16C: fours 0, alone 2\nWhat now? ", "67 67 79 76 3 1 2 0 2 3\n31 7 3 2 65 110 97 74 111 6\n226 4 62 225 64 26\nBytes: 26\nWhat now? ", "The file has the same 2 members\nLargest error of a height: 0.000781 m\nHalves, F16C: fours 0, alone 2\nWhat now? ", "What now? ", "The file has the same 2 members\nLargest error of a height: 0.000781 m\nHalves, plain C: fours 0, alone 2\nWhat now? ", ""]}, {"lines": ["fill", "30", "save", "check", "old", "save", "check", "stop"], "turns": ["What now? ", "Members? ", "Members: 30\nWhat now? ", "As in Chapter 30: 613 bytes\nSmall: 274 bytes\nHalves, F16C: fours 7, alone 2\nWhat now? ", "The file has the same 30 members\nLargest error of a height: 0.000469 m\nHalves, F16C: fours 7, alone 2\nWhat now? ", "What now? ", "As in Chapter 30: 613 bytes\nSmall: 274 bytes\nHalves, plain C: fours 0, alone 30\nWhat now? ", "The file has the same 30 members\nLargest error of a height: 0.000469 m\nHalves, plain C: fours 0, alone 30\nWhat now? ", ""]}, {"lines": ["old", "fill", "7", "save", "check", "load", "show", "stop"], "turns": ["What now? ", "What now? ", "Members? ", "Members: 7\nWhat now? ", "As in Chapter 30: 153 bytes\nSmall: 72 bytes\nHalves, plain C: fours 0, alone 7\nWhat now? ", "The file has the same 7 members\nLargest error of a height: 0.000469 m\nHalves, plain C: fours 0, alone 7\nWhat now? ", "Members: 7\nWhat now? ", "8 Ben 25 1.61 m\n16 Charlie 32 1.72 m\n24 Jo 39 1.83 m\n32 Lena 46 1.94 m\n40 Omar 53 1.52 m\n48 Zoe 60 1.63 m\n56 Ana 67 1.74 m\nMembers: 7\nWhat now? ", ""]}, {"lines": ["add", "1", "Ana", "20", "100", "add", "2", "Ben", "30", "250", "add", "3", "Jo", "40", "241", "add", "4", "Kim", "50", "50", "add", "5", "Lena", "60", "99", "save", "bytes", "check", "load", "show", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 113 bytes\nSmall: 48 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "67 67 79 76 3 1 2 0 5 3\n209 88 20 3 3 2 3 4 65 110\n97 66 101 110 74 111 75 105 109 76\n101 110 97 6 148 135 202 60 60 0\n65 0 64 210 56 0 59 236\nBytes: 48\nWhat now? ", "The file has the same 5 members\nLargest error of a height: 0.000234 m\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Members: 5\nWhat now? ", "1 Ana 20 1.00 m\n2 Ben 30 2.50 m\n3 Jo 40 2.41 m\n4 Kim 50 0.50 m\n5 Lena 60 0.99 m\nMembers: 5\nWhat now? ", ""]}, {"lines": ["fill", "120", "save", "check", "stop"], "turns": ["What now? ", "Members? ", "Members: 120\nWhat now? ", "As in Chapter 30: 2413 bytes\nSmall: 1073 bytes\nHalves, F16C: fours 30, alone 0\nWhat now? ", "The file has the same 120 members\nLargest error of a height: 0.000469 m\nHalves, F16C: fours 30, alone 0\nWhat now? ", ""]}, {"lines": ["save", "check", "stop"], "turns": ["What now? ", "As in Chapter 30: 13 bytes\nSmall: 12 bytes\nWhat now? ", "The file has the same 0 members\nLargest error of a height: 0.000000 m\nWhat now? ", ""]}, {"lines": ["add", "1", "Ana", "20", "172", "add", "2", "Ben", "30", "171", "save", "check", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 53 bytes\nSmall: 27 bytes\nHalves, F16C: fours 0, alone 2\nWhat now? ", "The file has the same 2 members\nLargest error of a height: 0.000273 m\nHalves, F16C: fours 0, alone 2\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: 53 bytes\nSmall: 30 bytes\n"><span>The heights still take 4 bytes each. Does <code>put_heights</code> turn them into halves with <code>pack_half</code>, and put each with <code>put2</code>?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: (?:53 bytes\nSmall: 26|613 bytes\nSmall: 274) bytes\n"><span>The size is right, but the halves were not made in the way that the page wanted. Does <code>pick_half</code> set both <code>pack_half</code> and <code>open_half</code>, to the plain versions first, and to the fast ones only if <code>has_f16c()</code> is not 0? Do <code>put_heights</code> and <code>get_heights</code> call <code>pack_half</code> and <code>open_half</code>, once for the whole column?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: \d+ bytes\nSmall: "><span>The size is not the one that the page wanted. A height takes 2 bytes now, and the other columns stay as they were.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:\d+[ \n])+Bytes: \d+\n"><span>The size is right, but the bytes are not. Each half has its highest byte first: the height 1.72 is 62 225.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])The file has the same \d+ members\nLargest error of a height: -"><span><code>worst</code> handed back a number below 0. A difference counts without its sign: if d is below 0, take -d.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])The file has the same 2 members\nLargest error of a height: 0\.000(?:000|273|039) m\n"><span>The largest error says that nothing was lost, or less than was. Does <code>worst</code> look at every height, and keep the largest difference, also where the height from the file is the larger one?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])The file has the same \d+ members\nLargest error of a height: 0\.000(?:781|469) m\n"><span>The program did not open the halves as the page wanted. Does <code>get_heights</code> call <code>open_half</code> once for the whole column? After <code>old</code>, does <code>pick_half</code> set both back to the plain versions?</span></template>
+<template data-hint-general><span>A height takes 2 bytes, made with F16C where the processor has it, and with plain C after <code>old</code>. <code>check</code> shows the largest error that this brings.</span></template>
+<template data-task-pass><span>The heights take half the bytes. Your program also says what that costs: for heights from 1 to 2 metres, the halves are 1/1024 apart, so the nearest one is never more than half of that away: 0.0005 m, half a millimetre. From 2 to 4 metres they are twice as far apart (<a href="../../chapters/half-floats/lesson-4/">Lesson 44.4</a>). Nobody measures a member of the club that exactly, so here the loss is fine. For money it would not be.</span></template>
+<template data-answer><p>Take out <code>put4</code>, <code>get4</code> and <code>union bits</code>. <code>put_heights</code> and <code>get_heights</code> should be:</p>
+<div class="project-code"><pre class="code-block">static void put_heights(uint8_t *b,
+                        int *at,
+                        float *f,
+                        int n) {
+    uint16_t h[120];
+    pack_half(f, n, h);
+    for (int i = 0; i &lt; n; i++) {
+        put2(b, at, h[i]);
+    }
+}
+
+static int get_heights(uint8_t *b,
+                       int *at,
+                       float *f,
+                       int n) {
+    uint16_t h[120];
+    for (int i = 0; i &lt; n; i++) {
+        h[i] = get2(b, at);
+    }
+    open_half(h, n, f);
+    return 1;
+}</pre></div>
+<p><code>pick_half</code> and <code>worst</code> should be:</p>
+<div class="project-code"><pre class="code-block">void pick_half(void) {
+    pack_half = pack_plain;
+    open_half = open_plain;
+    if (has_f16c()) {
+        pack_half = pack_fast;
+        open_half = open_fast;
+    }
+}
+
+float worst(float *a, float *b,
+            int n) {
+    float most = 0;
+    for (int i = 0; i &lt; n; i++) {
+        float d = a[i] - b[i];
+        if (d &lt; 0) {
+            d = -d;
+        }
+        if (d &gt; most) {
+            most = d;
+        }
+    }
+    return most;
+}</pre></div>
+<p>The bytes of the file are the same with both versions. Only the way to them differs.</p></template>
+</div>
+</li>
+<li class="step">
+<h2 class="step-title"><span class="step-name">Refuse what is not right</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>So far <code>read_small</code> trusts its file. Put a check byte behind the last column: the bytes before it, mixed by <code>mix</code>, as in <a href="../../chapters/saving/lesson-5/">Lesson 30.5</a>. The smallest file has 10 bytes now, so a file with fewer is <code>DAMAGED</code>, before anything else is read. <code>read_small</code> compares the check byte after <code>MARK</code> and before it uses anything else, and hands back <code>DAMAGED</code> if it does not fit.</p>
+<p>A right check byte is not enough, because somebody can make a file by hand. The command <code>seal</code> does that: it makes the last byte fit the others again. So check each number before you use it, as in <a href="../../chapters/saving/lesson-4/">Lesson 30.4</a>. <code>read_small</code> already refuses more than 120 members: keep that. A width is at most 16, and a name has at most 7 letters. A varint ends after 5 bytes at the latest. And behind the last column there is the check byte, and nothing else. If any of this is not so, the file is <code>DAMAGED</code>, and the table <code>t</code> stays as it was.</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">7</b>
+Name? <b class="program-typed">Ana</b>
+Age? <b class="program-typed">34</b>
+Height in cm? <b class="program-typed">172</b>
+What now? <b class="program-typed">add</b>
+Id? <b class="program-typed">3</b>
+Name? <b class="program-typed">Jo</b>
+Age? <b class="program-typed">19</b>
+Height in cm? <b class="program-typed">205</b>
+What now? <b class="program-typed">save</b>
+As in Chapter 30: 53 bytes
+Small: 27 bytes
+Halves, F16C: fours 0, alone 2
+What now? <b class="program-typed">bytes</b>
+67 67 79 76 3 1 2 0 2 3
+31 7 3 2 65 110 97 74 111 6
+226 4 62 225 64 26 21
+Bytes: 27
+What now? <b class="program-typed">change</b>
+Byte? <b class="program-typed">12</b>
+Value? <b class="program-typed">9</b>
+What now? <b class="program-typed">load</b>
+Refused: damaged or cut short
+What now? <b class="program-typed">seal</b>
+What now? <b class="program-typed">load</b>
+Refused: damaged or cut short
+What now? <b class="program-typed">show</b>
+7 Ana 34 1.72 m
+3 Jo 19 2.05 m
+Members: 2
+What now? <b class="program-typed">stop</b></pre></div>
+<p>Byte 12 says how long the first name is. With 9 in it, the file is refused, also after <code>seal</code>.</p>
+<details class="step-more"><summary>Hint 1</summary><p>In <code>write_small</code>, the check byte is <code>mix(0, b, at)</code>. <code>at</code> is how many bytes there are so far.</p></details><details class="step-more"><summary>Hint 2</summary><p>The smallest file has 10 bytes now. Byte <code>size - 1</code> must be the mix of the <code>size - 1</code> bytes before it.</p></details><details class="step-more"><summary>Hint 3</summary><p><code>get_numbers</code> and <code>get_names</code> can already hand back 0 for a column that cannot be right, and <code>read_small</code> already asks. <code>get_varint</code> hands back 0 for a number that does not end: now ask for that too. At the end of <code>read_small</code>, <code>at</code> must be <code>size - 1</code>.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>In write_small, at the end:</p><div class="project-code"><pre class="code-block">    // the check byte</pre></div><p>In read_small:</p><div class="project-code"><pre class="code-block">    // fewer than 10 bytes? DAMAGED
+    // ... letters, version, MARK
+    // the last byte is not the mix of
+    // the others? DAMAGED
+    // ... the columns, in u
+    // at is not the check byte?
+    // DAMAGED</pre></div><p>In get_numbers, after the width:</p><div class="project-code"><pre class="code-block">    // above 16? hand back 0</pre></div><p>In get_names:</p><div class="project-code"><pre class="code-block">    // a varint that does not end, or
+    // a length above 7? hand back 0</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "7", "Ana", "34", "172", "add", "3", "Jo", "19", "205", "save", "bytes", "change", "12", "9", "load", "seal", "load", "show", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 53 bytes\nSmall: 27 bytes\nHalves, F16C: fours 0, alone 2\nWhat now? ", "67 67 79 76 3 1 2 0 2 3\n31 7 3 2 65 110 97 74 111 6\n226 4 62 225 64 26 21\nBytes: 27\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "7 Ana 34 1.72 m\n3 Jo 19 2.05 m\nMembers: 2\nWhat now? ", ""]}, {"lines": ["fill", "30", "save", "check", "cut", "200", "load", "cut", "12", "load", "cut", "9", "load", "cut", "0", "load", "stop"], "turns": ["What now? ", "Members? ", "Members: 30\nWhat now? ", "As in Chapter 30: 613 bytes\nSmall: 275 bytes\nHalves, F16C: fours 7, alone 2\nWhat now? ", "The file has the same 30 members\nLargest error of a height: 0.000469 m\nHalves, F16C: fours 7, alone 2\nWhat now? ", "Bytes? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "Bytes? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "Bytes? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "Bytes? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", ""]}, {"lines": ["fill", "5", "save", "cut", "30", "seal", "load", "save", "cut", "9", "seal", "load", "save", "change", "8", "6", "seal", "load", "change", "8", "4", "seal", "load", "change", "8", "200", "seal", "load", "change", "8", "5", "seal", "load", "check", "stop"], "turns": ["What now? ", "Members? ", "Members: 5\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Bytes? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Bytes? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Members: 5\nWhat now? ", "The file has the same 5 members\nLargest error of a height: 0.000000 m\nHalves, F16C: fours 1, alone 1\nWhat now? ", ""]}, {"lines": ["fill", "5", "save", "change", "9", "40", "seal", "load", "change", "9", "0", "seal", "load", "save", "change", "14", "21", "seal", "load", "save", "change", "15", "255", "seal", "load", "save", "change", "15", "2", "seal", "load", "show", "stop"], "turns": ["What now? ", "Members? ", "Members: 5\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "8 Ben 25 1.61 m\n16 Charlie 32 1.72 m\n24 Jo 39 1.83 m\n32 Lena 46 1.94 m\n40 Omar 53 1.52 m\nMembers: 5\nWhat now? ", ""]}, {"lines": ["fill", "5", "save", "bytes", "check", "change", "20", "90", "load", "seal", "load", "show", "stop"], "turns": ["What now? ", "Members? ", "Members: 5\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "67 67 79 76 3 1 2 0 5 6\n8 132 129 40 25 3 7 2 4 4\n66 101 110 67 104 97 114 108 105 101\n74 111 76 101 110 97 79 109 97 114\n6 25 120 186 53 62 113 62 225 63\n82 63 195 62 20 218\nBytes: 56\nWhat now? ", "The file has the same 5 members\nLargest error of a height: 0.000469 m\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "What now? ", "Members: 5\nWhat now? ", "8 Zen 25 1.61 m\n16 Charlie 32 1.72 m\n24 Jo 39 1.83 m\n32 Lena 46 1.94 m\n40 Omar 53 1.52 m\nMembers: 5\nWhat now? ", ""]}, {"lines": ["save", "bytes", "check", "change", "0", "68", "load", "change", "0", "67", "change", "4", "2", "load", "stop"], "turns": ["What now? ", "As in Chapter 30: 13 bytes\nSmall: 13 bytes\nWhat now? ", "67 67 79 76 3 1 2 0 0 0\n0 0 3\nBytes: 13\nWhat now? ", "The file has the same 0 members\nLargest error of a height: 0.000000 m\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Refused: not our file\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Refused: another version\nWhat now? ", ""]}, {"lines": ["add", "1", "Charlie", "20", "180", "save", "change", "12", "131", "change", "13", "128", "change", "14", "128", "change", "15", "128", "change", "16", "128", "seal", "load", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 33 bytes\nSmall: 25 bytes\nHalves, F16C: fours 0, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", ""]}, {"lines": ["add", "1", "Charlie", "20", "180", "save", "change", "12", "130", "change", "13", "128", "change", "14", "128", "change", "15", "128", "change", "16", "128", "change", "17", "0", "seal", "load", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 33 bytes\nSmall: 25 bytes\nHalves, F16C: fours 0, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", ""]}, {"lines": ["fill", "5", "save", "change", "40", "1", "seal", "load", "show", "save", "change", "7", "255", "seal", "load", "stop"], "turns": ["What now? ", "Members? ", "Members: 5\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", "8 Ben 25 1.61 m\n16 Charlie 32 1.72 m\n24 Jo 39 1.83 m\n32 Lena 46 1.94 m\n40 Omar 53 1.52 m\nMembers: 5\nWhat now? ", "As in Chapter 30: 113 bytes\nSmall: 56 bytes\nHalves, F16C: fours 1, alone 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", ""]}, {"lines": ["add", "1", "Charlie", "20", "180", "add", "2", "X", "30", "181", "save", "change", "12", "8", "change", "13", "0", "seal", "load", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 53 bytes\nSmall: 30 bytes\nHalves, F16C: fours 0, alone 2\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", ""]}, {"lines": ["add", "999", "Charlie", "20", "180", "save", "load", "change", "9", "17", "change", "14", "6", "seal", "load", "stop"], "turns": ["What now? ", "Id? ", "Name? ", "Age? ", "Height in cm? ", "What now? ", "As in Chapter 30: 33 bytes\nSmall: 26 bytes\nHalves, F16C: fours 0, alone 1\nWhat now? ", "Members: 1\nWhat now? ", "Byte? ", "Value? ", "What now? ", "Byte? ", "Value? ", "What now? ", "What now? ", "Refused: damaged or cut short\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: 53 bytes\nSmall: 26 bytes\n"><span>The file has no check byte yet. Does <code>write_small</code> put it behind the heights, with <code>put1</code>?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])As in Chapter 30: \d+ bytes\nSmall: "><span>The size is not the one that the page wanted. Only one byte comes to the file in this step: the check byte, behind the last column.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:\d+[ \n])+Bytes: \d+\n"><span>The bytes are not the ones that the page wanted. The last byte is <code>mix(0, b, at)</code>, over every byte before it, from the first letter on.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Members: \d+\n" data-when-turn="^9$"><span><code>read_small</code> took a file that is not right, and the table changed. Here the check byte was wrong: does <code>read_small</code> compare it with the mix of the bytes before it?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Members: 30\n"><span><code>read_small</code> took a file that was cut short. The last byte of such a file is not the check byte: does <code>read_small</code> compare it with the mix of the bytes before it?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Members: \d+\n"><span><code>read_small</code> took a file made by hand, whose check byte is right. Look at each rule of this step: the width, the length of each name, a varint that does not end, and the check byte right behind the last column. Is the check for more than 120 members still there?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:\d+ [^\n]* m\n)+Members: \d+\n"><span><code>show</code> printed another table than the page wanted. When <code>read_small</code> refuses a file, the table stays as it was: do all checks come before <code>*t = u</code>?</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused: "><span><code>read_small</code> refused the file with another reason than the page wanted, or a file that is right. First of all, a file of fewer than 10 bytes is <code>DAMAGED</code>. Then come the letters, the version and <code>MARK</code>, each with its own reason. Last comes the check byte. It is byte <code>size - 1</code>, and <code>mix</code> gets the <code>size - 1</code> bytes before it. A width of 16 and a name of 7 letters are still right.</span></template>
+<template data-hint-general><span>The file ends with a check byte. A damaged file, one that is cut short, and one made by hand with numbers that cannot be right are refused, and the table stays as it was.</span></template>
+<template data-task-pass><span>The file is ready for other people: it says what it is, and its reader checks each size and length before it uses it. For 30 members it has 275 bytes, where the file as in Chapter 30 has 613. Parquet and other files for large tables use the same ideas: letters that say what the file is, a column at a time, and few bits for each number. If you like, go on: store the gaps of the ids (<a href="../../chapters/varints/lesson-4/">Lesson 42.4</a>), or open the ages 8 at a time with PDEP where the processor has it (<a href="../../chapters/bit-packing/lesson-5/">Lesson 41.5</a>).</span></template>
+<template data-answer><p>In <code>write_small</code>, after the heights:</p>
+<div class="project-code"><pre class="code-block">    put1(b, &amp;at, mix(0, b, at));</pre></div>
+<p><code>get_numbers</code> starts like this:</p>
+<div class="project-code"><pre class="code-block">    int w = get1(b, at);
+    if (w &gt; 16) {
+        return 0;
+    }</pre></div>
+<p><code>get_names</code> should be:</p>
+<div class="project-code"><pre class="code-block">// 0 if a length cannot be right, or
+// the names take other bytes than the
+// number in front says
+static int get_names(uint8_t *b,
+                     int *at,
+                     struct table *t) {
+    uint32_t size;
+    uint32_t len[120];
+    if (!get_varint(b, at, &amp;size)) {
+        return 0;
+    }
+    int first = *at;
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        if (!get_varint(b, at,
+                        &amp;len[i]) ||
+            len[i] &gt; 7) {
+            return 0;
+        }
+    }
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        int k = len[i];
+        t-&gt;name[i][k] = '\0';
+        for (int j = 0; j &lt; k; j++) {
+            t-&gt;name[i][j] =
+                get1(b, at);
+        }
+    }
+    uint32_t used = *at - first;
+    return used == size;
+}</pre></div>
+<p>and <code>read_small</code>:</p>
+<div class="project-code"><pre class="code-block">enum loaded read_small(uint8_t *b,
+                       int size,
+                       struct table *t) {
+    // 9 bytes of start, and the check
+    // byte
+    if (size &lt; 10) {
+        return DAMAGED;
+    }
+    int at = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        if (get1(b, &amp;at) != start[i]) {
+            return NOT_OURS;
+        }
+    }
+    if (get1(b, &amp;at) != start[4]) {
+        return VERSION;
+    }
+    if (get2(b, &amp;at) != MARK) {
+        return ORDER;
+    }
+    if (mix(0, b, size - 1) !=
+        b[size - 1]) {
+        return DAMAGED;
+    }
+    struct table u = {0};
+    u.n = get2(b, &amp;at);
+    if (u.n &gt; 120) {
+        return DAMAGED;
+    }
+    int ok =
+        get_numbers(b, &amp;at, u.id,
+                    u.n) &amp;&amp;
+        get_names(b, &amp;at, &amp;u) &amp;&amp;
+        get_numbers(b, &amp;at, u.age,
+                    u.n) &amp;&amp;
+        get_heights(b, &amp;at, u.height,
+                    u.n);
+    // Only the check byte is left
+    if (!ok || at != size - 1) {
+        return DAMAGED;
+    }
+    *t = u;
+    return LOADED;
+}</pre></div>
+<p>A wrong file cannot make the reader leave <code>b</code>: with at most 120 members, widths up to 16 and names up to 7 letters, it reads fewer than 2200 bytes, and <code>b</code> has 5000.</p></template>
+</div>
+</li>
+</ol>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-part-8-project">main.c<span class="visually-hidden"> for the project</span></label><button type="button" data-reset>Undo this step<span class="visually-hidden"> for the project</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190
+191
+192
+193
+194
+195
+196
+197
+198
+199
+200
+201
+202
+203
+204
+205
+206
+207
+208
+209
+210
+211
+212
+213
+214
+215
+216
+217
+218
+219
+220
+221
+222
+223
+224
+225
+226
+227
+228
+229
+230
+231
+232
+233
+234
+235
+236
+237
+238
+239
+240
+241
+242
+243
+244
+245
+246
+247
+248
+249
+250
+251
+252
+253
+254
+255
+256
+257
+258
+259
+260
+261
+262
+263
+264
+265
+266
+267
+268
+269
+270
+271
+272
+273
+274
+275
+276
+277
+278
+279
+280
+281
+282
+283
+284
+285
+286
+287
+288
+289
+290
+291
+292
+293
+294
+295
+296
+297
+298
+299
+300
+301
+302
+303
+304
+305
+306
+307
+308
+309
+310
+311
+312
+313
+314
+315
+316
+317
+318
+319
+320
+321
+322
+323
+324
+325
+326
+327
+328
+329
+330
+331
+332
+333
+334
+335
+336
+337
+338
+339
+340
+341
+342
+343
+344
+345
+346
+347
+348
+349
+350
+351
+352
+353
+354
+355
+356
+357
+358
+359
+360
+361
+362
+363
+364
+365
+366
+367
+368
+369
+370
+371
+372
+373
+374
+375
+376
+377
+378
+379
+380
+381
+382
+383
+384
+385
+386
+387
+388
+389
+390
+391
+392
+393
+394
+395
+396
+397
+398
+399
+400
+401
+402
+403
+404
+405
+406
+407
+408
+409
+410
+411
+412
+413
+414
+415
+416
+417
+418
+419
+420
+421
+422
+423
+424
+425
+426
+427
+428
+429
+430
+431
+432
+433
+434
+435
+436
+437
+438
+439
+440
+441
+442
+443
+444
+445
+446
+447
+448
+449
+450
+451
+452
+453
+454
+455
+456
+457
+458
+459
+460
+461
+462
+463
+464
+465
+466
+467
+468
+469
+470
+471
+472
+473
+474
+475
+476
+477
+478
+479
+480
+481
+482
+483
+484
+485
+486
+487
+488
+489
+490
+491
+492
+493
+494
+495
+496
+497
+498
+499
+500
+501
+502
+503
+504
+505
+506
+507
+508
+509
+510
+511
+512
+513
+514
+515
+516
+517
+518
+519
+520
+521
+522
+523
+524
+525
+526
+527
+528
+529
+530
+531
+532
+533
+534
+535
+536
+537
+538
+539
+540
+541
+542
+543
+544
+545
+546
+547
+548
+549
+550
+551
+552
+553
+554
+555
+556
+557
+558
+559
+560
+561
+562
+563
+564
+565
+566
+567
+568
+569
+570
+571
+572
+573
+574
+575
+576
+577
+578
+579
+580
+581
+582
+583
+584
+585
+586
+587
+588
+589
+590
+591
+592
+593
+594
+595
+596
+597
+598
+599
+600
+601
+602
+603
+604
+605
+606
+607
+608
+609
+610
+611
+612
+613
+614
+615
+616
+617
+618
+619
+620
+621
+622
+623
+624
+625
+626
+627
+628
+629
+630
+631
+632
+633
+634
+635
+636
+637
+638
+639
+640
+641
+642
+643
+644
+645
+646
+647
+648
+649
+650
+651
+652
+653
+654
+655
+656
+657
+658
+659
+660
+661
+662
+663
+664
+665
+666
+667
+668
+669
+670
+671
+672
+673
+674
+675
+676
+677
+678
+679
+680
+681
+682
+683
+684
+685
+686
+687
+688
+689
+690
+691
+692
+693
+694
+695
+696
+697
+698
+699
+700
+701
+702
+703
+704
+705
+706
+707
+708
+709
+710
+711
+712
+713
+714
+715
+716
+717
+718
+719
+720
+721
+722
+723
+724
+725
+726
+727
+728
+729
+730
+731
+732
+733
+734
+735
+736
+737
+738
+739
+740
+741
+742
+743
+744
+745
+746
+747
+748
+749
+750
+751
+752
+753
+754
+755
+756
+757
+758
+759
+760
+761
+762
+763
+764
+765
+766
+767
+768
+769
+770
+771
+772
+773
+774
+775
+776
+777
+778
+779
+780
+781
+782
+783
+784
+785
+786
+787
+788
+789
+790
+791
+792
+793
+794
+795
+796
+797
+798
+799
+800
+801
+802
+803
+804
+805
+806
+807
+808
+809
+810
+811
+812
+813
+814
+815
+816
+817
+818
+819
+820
+821
+822
+823
+824
+825
+826
+827</pre>
+<textarea id="code-part-8-project" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="827" aria-describedby="position-part-8-project">#file main.c
+#include &lt;string.h&gt;
+#include &quot;club.h&quot;
+
+// Asks, and reads one line into text,
+// which has room for 20 characters.
+static void ask(char *what,
+                char *text) {
+    printf(&quot;%s &quot;, what);
+    // No more input: as if you typed
+    // stop
+    if (fgets(text, 20, stdin) ==
+        NULL) {
+        strcpy(text, &quot;stop&quot;);
+        return;
+    }
+    // End the text at the line break
+    int end = strcspn(text, &quot;\n&quot;);
+    text[end] = &#x27;\0&#x27;;
+}
+
+// The number in text, if it has 1 to
+// 4 digits and nothing else. Else -1.
+static int number(char *text) {
+    int len = strlen(text);
+    if (len &lt; 1 || len &gt; 4) {
+        return -1;
+    }
+    int n = 0;
+    for (int i = 0; i &lt; len; i++) {
+        char c = text[i];
+        if (c &lt; &#x27;0&#x27; || c &gt; &#x27;9&#x27;) {
+            return -1;
+        }
+        n = n * 10 + (c - &#x27;0&#x27;);
+    }
+    return n;
+}
+
+// Asks for a number from low to high.
+// Hands back -1 for anything else.
+static int ask_number(char *what,
+                      int low,
+                      int high) {
+    char text[20];
+    ask(what, text);
+    int n = number(text);
+    if (n &lt; low || n &gt; high) {
+        printf(&quot;%d to %d, please\n&quot;,
+               low, high);
+        return -1;
+    }
+    return n;
+}
+
+static struct table t;
+// The bytes of a file, and how many
+static uint8_t b[5000];
+static int size;
+
+// The command add
+static void add_one(void) {
+    char name[20];
+    int id = ask_number(&quot;Id?&quot;, 1, 999);
+    ask(&quot;Name?&quot;, name);
+    int age = ask_number(&quot;Age?&quot;, 0,
+                         120);
+    int cm = ask_number(&quot;Height in cm?&quot;,
+                        50, 250);
+    int len = strlen(name);
+    if (len &lt; 1 || len &gt; 7) {
+        printf(&quot;A name has 1 to 7 &quot;
+               &quot;letters\n&quot;);
+    } else if (id &gt; 0 &amp;&amp; age &gt;= 0 &amp;&amp;
+               cm &gt; 0 &amp;&amp;
+               !add(&amp;t, id, name, age,
+                    cm)) {
+        printf(&quot;Id taken, or full\n&quot;);
+    }
+}
+
+// The command fill: n members with
+// ids 8 apart
+static void fill(int n) {
+    char *name[7] = {&quot;Ana&quot;, &quot;Ben&quot;,
+        &quot;Charlie&quot;, &quot;Jo&quot;, &quot;Lena&quot;,
+        &quot;Omar&quot;, &quot;Zoe&quot;};
+    for (int i = 1; i &lt;= n; i++) {
+        add(&amp;t, 8 * i, name[i % 7],
+            18 + i * 7 % 50,
+            150 + i * 11 % 53);
+    }
+    printf(&quot;Members: %d\n&quot;, t.n);
+}
+
+// The command save: both files
+static void save(void) {
+    count_half();
+    size = write_rows(&amp;t, b);
+    int ok = write_file(&quot;club.db&quot;, b,
+                        size);
+    size = write_small(&amp;t, b);
+    ok = write_file(&quot;club.col&quot;, b,
+                    size) &amp;&amp; ok;
+    if (!ok) {
+        printf(&quot;Not saved\n&quot;);
+        return;
+    }
+    printf(&quot;As in Chapter 30: &quot;);
+    printf(&quot;%d bytes\n&quot;,
+           read_file(&quot;club.db&quot;, b));
+    printf(&quot;Small: %d bytes\n&quot;,
+           read_file(&quot;club.col&quot;, b));
+    show_half();
+}
+
+// The table of club.col, in u. 0 if
+// it was refused.
+static int get_small(struct table *u) {
+    char *says[6] = {&quot;&quot;, &quot;no file&quot;,
+        &quot;not our file&quot;,
+        &quot;another version&quot;,
+        &quot;the other byte order&quot;,
+        &quot;damaged or cut short&quot;};
+    size = read_file(&quot;club.col&quot;, b);
+    enum loaded r = NO_FILE;
+    if (size &gt;= 0) {
+        r = read_small(b, size, u);
+    }
+    if (r != LOADED) {
+        printf(&quot;Refused: %s\n&quot;,
+               says[r]);
+    }
+    return r == LOADED;
+}
+
+// The command check: the file beside
+// the table
+static void check(void) {
+    count_half();
+    struct table u = {0};
+    if (!get_small(&amp;u)) {
+        return;
+    }
+    if (same(&amp;t, &amp;u)) {
+        printf(&quot;The file has the same &quot;
+               &quot;%d members\n&quot;, u.n);
+        printf(&quot;Largest error of a &quot;
+               &quot;height: %.6f m\n&quot;,
+               worst(t.height, u.height,
+                     t.n));
+    } else {
+        printf(&quot;The file has other &quot;
+               &quot;members\n&quot;);
+    }
+    show_half();
+}
+
+// The command bytes: at most 60
+static void bytes(void) {
+    size = read_file(&quot;club.col&quot;, b);
+    for (int i = 0; i &lt; size &amp;&amp; i &lt; 60;
+         i++) {
+        printf(&quot;%d&quot;, b[i]);
+        if (i % 10 == 9 ||
+            i == size - 1) {
+            printf(&quot;\n&quot;);
+        } else {
+            printf(&quot; &quot;);
+        }
+    }
+    printf(&quot;Bytes: %d\n&quot;, size);
+}
+
+// The commands that harm club.col
+static void harm(char *word) {
+    size = read_file(&quot;club.col&quot;, b);
+    int at = 0;
+    int x = 0;
+    if (strcmp(word, &quot;change&quot;) == 0) {
+        at = ask_number(&quot;Byte?&quot;, 0,
+                        4999);
+        x = ask_number(&quot;Value?&quot;, 0,
+                       255);
+        if (at &gt;= 0 &amp;&amp; at &lt; size &amp;&amp;
+            x &gt;= 0) {
+            b[at] = x;
+        }
+    } else if (strcmp(word, &quot;cut&quot;) ==
+               0) {
+        at = ask_number(&quot;Bytes?&quot;, 0,
+                        4999);
+        if (at &gt;= 0 &amp;&amp; at &lt; size) {
+            size = at;
+        }
+    } else if (size &gt; 0) {
+        // seal: the last byte fits the
+        // others again
+        b[size - 1] = mix(0, b,
+                          size - 1);
+    }
+    if (size &lt; 0 ||
+        !write_file(&quot;club.col&quot;, b,
+                    size)) {
+        printf(&quot;no file\n&quot;);
+    }
+}
+
+// Runs the command word
+static void run(char *word) {
+    if (strcmp(word, &quot;add&quot;) == 0) {
+        add_one();
+    } else if (strcmp(word, &quot;fill&quot;) ==
+               0) {
+        int n = ask_number(&quot;Members?&quot;,
+                           1, 120);
+        if (n &gt; 0) {
+            fill(n);
+        }
+    } else if (strcmp(word, &quot;show&quot;) ==
+               0) {
+        show(&amp;t);
+    } else if (strcmp(word, &quot;save&quot;) ==
+               0) {
+        save();
+    } else if (strcmp(word, &quot;load&quot;) ==
+               0) {
+        if (get_small(&amp;t)) {
+            printf(&quot;Members: %d\n&quot;,
+                   t.n);
+        }
+    } else if (strcmp(word, &quot;check&quot;) ==
+               0) {
+        check();
+    } else if (strcmp(word, &quot;bytes&quot;) ==
+               0) {
+        bytes();
+    } else if (strcmp(word, &quot;old&quot;) ==
+               0) {
+        pretend_old();
+        pick_half();
+    } else if (strcmp(word, &quot;change&quot;) ==
+                   0 ||
+               strcmp(word, &quot;cut&quot;) ==
+                   0 ||
+               strcmp(word, &quot;seal&quot;) ==
+                   0) {
+        harm(word);
+    } else {
+        printf(&quot;add, fill, show, save, &quot;
+               &quot;load, check, bytes,\n&quot;);
+        printf(&quot;change, cut, seal, old &quot;
+               &quot;or stop\n&quot;);
+    }
+}
+
+int main(void) {
+    char word[20];
+    pick_half();
+    ask(&quot;What now?&quot;, word);
+    while (strcmp(word, &quot;stop&quot;) != 0) {
+        run(word);
+        ask(&quot;What now?&quot;, word);
+    }
+    return 0;
+}
+#file club.h
+#ifndef CLUB_H
+#define CLUB_H
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+// The table, each column side by
+// side (Lesson 38.2). Place i is the
+// same member in every column.
+struct table {
+    int n;
+    int id[120];
+    char name[120][8];
+    int age[120];
+    float height[120];
+};
+
+// What a file turned out to be
+enum loaded { LOADED, NO_FILE,
+              NOT_OURS, VERSION,
+              ORDER, DAMAGED };
+
+// The small file: small.c
+
+// The first number after the letters
+// and the version (Lesson 43.5)
+#define MARK 0x0102
+// Puts the bytes of the small file
+// for t in b. Hands back how many.
+int write_small(struct table *t,
+                uint8_t *b);
+// The table of the small file b,
+// which has size bytes, in t. t
+// stays as it was if the file is
+// refused. b has room for 5000
+// bytes, and those after the file
+// are 0.
+enum loaded read_small(uint8_t *b,
+                       int size,
+                       struct table *t);
+// The largest difference between two
+// heights in the same place
+float worst(float *a, float *b,
+            int n);
+// Sets pack_half and open_half
+void pick_half(void);
+
+// The table and the files: rows.c
+
+// 0 if the id is taken or there is
+// no room
+int add(struct table *t, int id,
+        char *name, int age, int cm);
+void show(struct table *t);
+// Are the ids, names and ages the
+// same, and the heights within 1 mm?
+int same(struct table *a,
+         struct table *b);
+// Puts the bytes of the file of
+// Chapter 30 in b: a head, n, a row
+// for each member and a check byte.
+// A row has 16 bytes, and 4 more for
+// the height. Hands back how many.
+int write_rows(struct table *t,
+               uint8_t *b);
+// x mixed with n bytes of b by ^, a
+// check byte (Lesson 30.5)
+uint8_t mix(uint8_t x, uint8_t *b,
+            int n);
+// Writes size bytes into path. 0 if
+// that failed.
+int write_file(char *path, uint8_t *b,
+               int size);
+// Reads path into b, which has room
+// for 5000 bytes, and sets the rest
+// of b to 0. Hands back how many
+// bytes, or -1 if there is no file.
+int read_file(char *path, uint8_t *b);
+
+// Halves, as in Chapter 44: half.c
+
+// n floats to n halves, and back.
+// One by one:
+void pack_plain(float *f, int n,
+                uint16_t *h);
+void open_plain(uint16_t *h, int n,
+                float *f);
+// Four at once, the rest one by one.
+// Only for processors with F16C.
+void pack_fast(float *f, int n,
+               uint16_t *h);
+void open_fast(uint16_t *h, int n,
+               float *f);
+// The versions that the program
+// uses. pick_half sets both.
+extern void (*pack_half)(float *f,
+             int n, uint16_t *h);
+extern void (*open_half)(
+             uint16_t *h, int n,
+             float *f);
+// Not 0 if the processor has F16C.
+// Always 0 after pretend_old, as on
+// an old processor.
+int has_f16c(void);
+void pretend_old(void);
+// Starts to count the halves again
+void count_half(void);
+// Shows what was done since then, if
+// anything was
+void show_half(void);
+
+#endif
+#file rows.c
+#include &lt;string.h&gt;
+#include &quot;club.h&quot;
+
+int add(struct table *t, int id,
+        char *name, int age, int cm) {
+    int i = t-&gt;n;
+    if (i == 120) {
+        return 0;
+    }
+    for (int k = 0; k &lt; i; k++) {
+        if (t-&gt;id[k] == id) {
+            return 0;
+        }
+    }
+    t-&gt;id[i] = id;
+    strcpy(t-&gt;name[i], name);
+    t-&gt;age[i] = age;
+    t-&gt;height[i] = cm;
+    t-&gt;height[i] = t-&gt;height[i] / 100;
+    t-&gt;n++;
+    return 1;
+}
+
+void show(struct table *t) {
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        printf(&quot;%d %s %d %.2f m\n&quot;,
+               t-&gt;id[i], t-&gt;name[i],
+               t-&gt;age[i],
+               t-&gt;height[i]);
+    }
+    printf(&quot;Members: %d\n&quot;, t-&gt;n);
+}
+
+int same(struct table *a,
+         struct table *b) {
+    if (a-&gt;n != b-&gt;n) {
+        return 0;
+    }
+    for (int i = 0; i &lt; a-&gt;n; i++) {
+        float d = a-&gt;height[i] -
+                  b-&gt;height[i];
+        if (a-&gt;id[i] != b-&gt;id[i] ||
+            strcmp(a-&gt;name[i],
+                   b-&gt;name[i]) != 0 ||
+            a-&gt;age[i] != b-&gt;age[i] ||
+            !(d &gt; -0.001 &amp;&amp;
+              d &lt; 0.001)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+uint8_t mix(uint8_t x, uint8_t *b,
+            int n) {
+    for (int i = 0; i &lt; n; i++) {
+        x = x ^ b[i];
+    }
+    return x;
+}
+
+// The 4 bytes of x, the lowest first
+// (Lesson 30.2)
+static void put_low(uint8_t *b,
+                    uint32_t x) {
+    for (int i = 0; i &lt; 4; i++) {
+        b[i] = x &gt;&gt; (8 * i);
+    }
+}
+
+int write_rows(struct table *t,
+               uint8_t *b) {
+    uint8_t head[8] = {&#x27;C&#x27;, &#x27;L&#x27;, &#x27;U&#x27;,
+                       &#x27;B&#x27;, 1};
+    for (int i = 0; i &lt; 8; i++) {
+        b[i] = head[i];
+    }
+    put_low(b + 8, t-&gt;n);
+    int at = 12;
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        uint8_t *h = (uint8_t *)
+            &amp;t-&gt;height[i];
+        put_low(b + at, t-&gt;id[i]);
+        put_low(b + at + 12,
+                t-&gt;age[i]);
+        for (int k = 0; k &lt; 8; k++) {
+            b[at + 4 + k] =
+                t-&gt;name[i][k];
+        }
+        for (int k = 0; k &lt; 4; k++) {
+            b[at + 16 + k] = h[k];
+        }
+        at += 20;
+    }
+    b[at] = mix(0, b + 8, at - 8);
+    return at + 1;
+}
+
+int write_file(char *path, uint8_t *b,
+               int size) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return 0;
+    }
+    size_t n = size;
+    int ok = fwrite(b, 1, n, f) == n;
+    return fclose(f) == 0 &amp;&amp; ok;
+}
+
+int read_file(char *path,
+              uint8_t *b) {
+    for (int i = 0; i &lt; 5000; i++) {
+        b[i] = 0;
+    }
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    int n = fread(b, 1, 5000, f);
+    fclose(f);
+    return n;
+}
+#file half.c
+#include &lt;emmintrin.h&gt;
+#include &quot;club.h&quot;
+
+static int fours = 0;
+static int ones = 0;
+static int old = 0;
+
+int has_f16c(void) {
+    return !old &amp;&amp;
+        __builtin_cpu_supports(&quot;f16c&quot;);
+}
+
+void pretend_old(void) {
+    old = 1;
+}
+
+// The bits of a float, and back
+union bits {
+    float f;
+    uint32_t u;
+};
+
+// The nearest half to f. Below
+// 0.00006 it gives 0.
+static uint16_t to_half(float f) {
+    ones++;
+    union bits b = {f};
+    uint32_t sign =
+        (b.u &gt;&gt; 16) &amp; 0x8000;
+    int e = b.u &gt;&gt; 23 &amp; 0xff;
+    e = e - 127 + 15;
+    uint32_t m = b.u &amp; 0x7fffff;
+    if (e &lt; 1) {
+        return sign;
+    }
+    if (e &gt; 30) {
+        return sign | 0x7c00;
+    }
+    uint32_t h = e &lt;&lt; 10 | m &gt;&gt; 13;
+    // The 13 bits that go: up from
+    // the middle, or in the middle
+    // when h is odd
+    uint32_t cut = m &amp; 0x1fff;
+    if (cut &gt; 0x1000 ||
+        (cut == 0x1000 &amp;&amp; h &amp; 1)) {
+        h++;
+    }
+    return sign | h;
+}
+
+static float from_half(uint16_t h) {
+    ones++;
+    uint32_t e = h &gt;&gt; 10 &amp; 0x1f;
+    uint32_t m = h &amp; 0x3ff;
+    uint32_t sign = h &amp; 0x8000;
+    union bits b;
+    b.u = sign &lt;&lt; 16;
+    if (e == 31) {
+        b.u |= 0x7f800000 | m &lt;&lt; 13;
+    } else if (e &gt; 0) {
+        b.u |= (e - 15 + 127) &lt;&lt; 23;
+        b.u |= m &lt;&lt; 13;
+    }
+    return b.f;
+}
+
+void pack_plain(float *f, int n,
+                uint16_t *h) {
+    for (int i = 0; i &lt; n; i++) {
+        h[i] = to_half(f[i]);
+    }
+}
+
+void open_plain(uint16_t *h, int n,
+                float *f) {
+    for (int i = 0; i &lt; n; i++) {
+        f[i] = from_half(h[i]);
+    }
+}
+
+void (*pack_half)(float *f, int n,
+                  uint16_t *h) =
+    pack_plain;
+void (*open_half)(uint16_t *h,
+                  int n, float *f) =
+    open_plain;
+
+// Four floats to four halves, in the
+// low 8 bytes, and back: the
+// instructions of F16C
+__attribute__((target(&quot;f16c&quot;)))
+static __m128i half4(__m128 f) {
+    fours++;
+    return (__m128i)
+        __builtin_ia32_vcvtps2ph(
+            f, 0);
+}
+__attribute__((target(&quot;f16c&quot;)))
+static __m128 float4(__m128i h) {
+    fours++;
+    return
+        __builtin_ia32_vcvtph2ps(
+            (__v8hi)h);
+}
+
+__attribute__((target(&quot;f16c&quot;)))
+void pack_fast(float *f, int n,
+               uint16_t *h) {
+    int i = 0;
+    while (i + 4 &lt;= n) {
+        __m128i x = half4(
+            _mm_loadu_ps(f + i));
+        _mm_storel_epi64(
+            (__m128i *)(h + i), x);
+        i += 4;
+    }
+    while (i &lt; n) {
+        h[i] = to_half(f[i]);
+        i++;
+    }
+}
+
+__attribute__((target(&quot;f16c&quot;)))
+void open_fast(uint16_t *h, int n,
+               float *f) {
+    int i = 0;
+    while (i + 4 &lt;= n) {
+        __m128 x = float4(
+            _mm_loadl_epi64(
+                (__m128i *)(h + i)));
+        _mm_storeu_ps(f + i, x);
+        i += 4;
+    }
+    while (i &lt; n) {
+        f[i] = from_half(h[i]);
+        i++;
+    }
+}
+
+void count_half(void) {
+    fours = 0;
+    ones = 0;
+}
+
+void show_half(void) {
+    if (fours + ones == 0) {
+        return;
+    }
+    if (pack_half == pack_fast &amp;&amp;
+        open_half == open_fast) {
+        printf(&quot;Halves, F16C: &quot;);
+    } else {
+        printf(&quot;Halves, plain C: &quot;);
+    }
+    printf(&quot;fours %d, alone %d\n&quot;,
+           fours, ones);
+}
+#file small.c
+#include &quot;club.h&quot;
+
+// The small file, for now: how many
+// members, then the ids, the names,
+// the ages and the heights. The bytes
+// of a number lie as in memory.
+// A get function hands back 1, or 0
+// for a column that cannot be right.
+
+// Puts one byte at place *at of b,
+// and goes on to the next place
+static void put1(uint8_t *b, int *at,
+                 int x) {
+    b[*at] = x;
+    *at = *at + 1;
+}
+
+// The byte at place *at
+static int get1(uint8_t *b,
+                int *at) {
+    *at = *at + 1;
+    return b[*at - 1];
+}
+
+// A number in 4 bytes
+static void put4(uint8_t *b, int *at,
+                 uint32_t x) {
+    uint8_t *from = (uint8_t *)&amp;x;
+    for (int i = 0; i &lt; 4; i++) {
+        put1(b, at, from[i]);
+    }
+}
+
+static uint32_t get4(uint8_t *b,
+                     int *at) {
+    uint32_t x;
+    uint8_t *to = (uint8_t *)&amp;x;
+    for (int i = 0; i &lt; 4; i++) {
+        to[i] = get1(b, at);
+    }
+    return x;
+}
+
+// A column of n whole numbers
+static void put_numbers(uint8_t *b,
+                        int *at,
+                        int *a,
+                        int n) {
+    for (int i = 0; i &lt; n; i++) {
+        put4(b, at, a[i]);
+    }
+}
+
+static int get_numbers(uint8_t *b,
+                       int *at,
+                       int *a,
+                       int n) {
+    for (int i = 0; i &lt; n; i++) {
+        a[i] = get4(b, at);
+    }
+    return 1;
+}
+
+static void put_names(uint8_t *b,
+                      int *at,
+                      struct table *t) {
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        for (int k = 0; k &lt; 8; k++) {
+            put1(b, at, t-&gt;name[i][k]);
+        }
+    }
+}
+
+static int get_names(uint8_t *b,
+                     int *at,
+                     struct table *t) {
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        for (int k = 0; k &lt; 8; k++) {
+            t-&gt;name[i][k] =
+                get1(b, at);
+        }
+    }
+    return 1;
+}
+
+// The bits of a float (Lesson 44.3)
+union bits {
+    float f;
+    uint32_t u;
+};
+
+static void put_heights(uint8_t *b,
+                        int *at,
+                        float *f,
+                        int n) {
+    for (int i = 0; i &lt; n; i++) {
+        union bits x = {f[i]};
+        put4(b, at, x.u);
+    }
+}
+
+static int get_heights(uint8_t *b,
+                       int *at,
+                       float *f,
+                       int n) {
+    for (int i = 0; i &lt; n; i++) {
+        union bits x;
+        x.u = get4(b, at);
+        f[i] = x.f;
+    }
+    return 1;
+}
+
+// Always the plain version, for now
+void pick_half(void) {
+    pack_half = pack_plain;
+    open_half = open_plain;
+}
+
+// For now, only of the first height
+float worst(float *a, float *b,
+            int n) {
+    float d = 0;
+    if (n &gt; 0) {
+        d = a[0] - b[0];
+    }
+    return d;
+}
+
+int write_small(struct table *t,
+                uint8_t *b) {
+    int at = 0;
+    put4(b, &amp;at, t-&gt;n);
+    put_numbers(b, &amp;at, t-&gt;id, t-&gt;n);
+    put_names(b, &amp;at, t);
+    put_numbers(b, &amp;at, t-&gt;age, t-&gt;n);
+    put_heights(b, &amp;at, t-&gt;height,
+                t-&gt;n);
+    return at;
+}
+
+enum loaded read_small(uint8_t *b,
+                       int size,
+                       struct table *t) {
+    if (size &lt; 4) {
+        return DAMAGED;
+    }
+    int at = 0;
+    struct table u = {0};
+    u.n = get4(b, &amp;at);
+    if (u.n &lt; 0 || u.n &gt; 120) {
+        return DAMAGED;
+    }
+    int ok =
+        get_numbers(b, &amp;at, u.id,
+                    u.n) &amp;&amp;
+        get_names(b, &amp;at, &amp;u) &amp;&amp;
+        get_numbers(b, &amp;at, u.age,
+                    u.n) &amp;&amp;
+        get_heights(b, &amp;at, u.height,
+                    u.n);
+    if (!ok) {
+        return DAMAGED;
+    }
+    *t = u;
+    return LOADED;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-part-8-project" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the project</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the project</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-part-8-project">Output<span class="visually-hidden"> of the project</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-part-8-project">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+</div>
+</div>
+<template data-project-hint data-phase="output" data-when-output="(?:^|\n)The file has other members\n"><span>The file came back with other members than the table has. Does each get function read in the same order, and the same number of bytes, as its put function wrote? Do both move <code>*at</code> on to the byte behind the column?</span></template>
+<template data-project-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:\d+ [^\n]* m\n)*Members: \d+\n"><span>These are not the members that the page wanted. Look at the column that is wrong: does its get function undo what its put function did?</span></template>
+<template data-project-hint data-phase="output" data-when-output="(?&lt;![\s\S])The file has the same \d+ members\n"><span>The largest error is not the one that the page wanted. Does <code>worst</code> hand back the largest difference of all heights?</span></template>
+<template data-project-hint data-phase="status"><span>Your program stopped with an error. Look at each place where small.c uses an array: does <code>*at</code> move on by the right number of bytes, and is each place inside its array?</span></template>
+<template data-project-hint data-phase="flood"><span>Your program kept printing. Look at the loops in small.c, and at what ends each one.</span></template>
+<template data-project-hint data-phase="time"><span>Your program went on and on. Look for a loop in small.c that never ends: does the number in its condition change each time?</span></template>
+<template data-project-hint data-phase="more"><span>Your program asked one question too many. Keep main.c as it is.</span></template>
+<template data-project-hint data-phase="early"><span>Your program ended too soon. Only <code>stop</code> should end the program. Keep main.c as it is.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../../chapters/half-floats/task/">Previous: Chapter 44 task: bars in half the bytes</a><a href="../../">Back to Contents</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../LICENSE.txt">MIT licence</a> <a href="../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

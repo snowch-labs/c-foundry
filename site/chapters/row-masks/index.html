@@ -7,26 +7,26 @@
 <title>Chapter 39: Choosing rows with a mask · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
 <h1>Chapter 39: Choosing rows with a mask</h1>
 <p class="lead">Compare several rows at once, and turn the marked places into row numbers.</p>
 <ol class="lessons">
-<li id="lesson-1" data-moved data-lesson="row-masks-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">39.1</span> <span class="what"><span class="name">Four comparisons at once</span> <span class="objective">Compare four numbers with one instruction, and read the four answers.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-2" data-moved data-lesson="row-masks-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">39.2</span> <span class="what"><span class="name">From four lanes to four bits</span> <span class="objective">Turn a mask into a small number with one bit for each lane.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-3" data-moved data-lesson="row-masks-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">39.3</span> <span class="what"><span class="name">From bits to row numbers</span> <span class="objective">Turn the bits of each group into the numbers of the rows.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-4" data-moved data-lesson="row-masks-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">39.4</span> <span class="what"><span class="name">Two conditions</span> <span class="objective">Join two masks, for rows that meet both conditions or one of them.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-1" data-moved data-lesson="row-masks-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">39.1</span> <span class="what"><span class="name">Four comparisons at once (SSE2)</span> <span class="objective">Compare four numbers with one instruction, and read the four answers.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="row-masks-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">39.2</span> <span class="what"><span class="name">From four lanes to four bits (SSE2)</span> <span class="objective">Turn a mask into a small number with one bit for each lane.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-3" data-moved data-lesson="row-masks-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">39.3</span> <span class="what"><span class="name">From bits to row numbers (SSE2)</span> <span class="objective">Turn the bits of each group into the numbers of the rows.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-4" data-moved data-lesson="row-masks-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">39.4</span> <span class="what"><span class="name">Two conditions (SSE2)</span> <span class="objective">Join two masks, for rows that meet both conditions or one of them.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-5" data-moved data-lesson="row-masks-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">39.5</span> <span class="what"><span class="name">The other columns come last</span> <span class="objective">Use the row numbers to get the other values, and read only what the chosen rows need.</span></span><span class="state" data-state></span></a></li>
 <li id="chapter-task" data-moved data-lesson="row-masks-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">Four rows in one comparison</span> <span class="objective">Let the database compare four rows at once, and turn the marked lanes into places in its columns.</span></span><span class="state" data-state></span></a></li>
 <li id="write-it-yourself" data-optional data-lesson="row-masks-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: places above a limit</span> <span class="objective">Start from an empty file: keep a list of numbers, and find those above a limit with masks.</span></span> <span class="state" data-state></span></a></li>

@@ -4,24 +4,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>39.2 From four lanes to four bits · Chapter 39 · C Foundry</title>
+<title>39.2 From four lanes to four bits (SSE2) · Chapter 39 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6476cb8cb654">
+<script src="../../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 39: Choosing rows with a mask</a> <span>Lesson 2 of 5</span></p>
 <article id="lesson-2" data-lesson="row-masks-2" data-compiler="gcc" data-needs="simd" data-files class="pilot-lesson">
-<h1 aria-describedby="lesson-place">39.2 From four lanes to four bits</h1>
+<h1 aria-describedby="lesson-place">39.2 From four lanes to four bits (SSE2)</h1>
 <div class="intro">
 <p>A mask is still in a wide register, and an if cannot look into it. _mm_movemask_ps takes the highest bit out of each lane, which is 1 for -1 and 0 for 0, and puts the four bits into an int. Lane 0 gives the lowest bit, worth 1. Then come 2, 4 and 8.</p>
 <p>This instruction was made for float values, so its name ends in ps and it wants another type. _mm_castsi128_ps gives the same 128 bits that type, and changes none of them. The ages in above.c are those of the last lesson, with the mask -1 0 -1 0.</p>
@@ -204,14 +204,14 @@ int main(void) {
 <p>bits is 5 for the first list, 0 for the second and 1 for the third.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><strong>Lesson 39.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 39.3 From bits to row numbers</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 39.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 39.3 From bits to row numbers (SSE2)</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 39.1 Four comparisons at once</a><a rel="next" href="../lesson-3/">Next: 39.3 From bits to row numbers</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 39.1 Four comparisons at once (SSE2)</a><a rel="next" href="../lesson-3/">Next: 39.3 From bits to row numbers (SSE2)</a></nav>
 </main>
 <footer>
 <details class="source-details">

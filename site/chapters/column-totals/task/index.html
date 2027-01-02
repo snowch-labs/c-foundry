@@ -7,16 +7,16 @@
 <title>Chapter 40 task: one question, two ways · Chapter 40 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6476cb8cb654">
+<script src="../../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 40: Adding up a column</a> <span>Chapter task</span></p>
@@ -2349,8 +2349,17 @@ Pages read: 0
 2294
 2295
 2296
-2297</pre>
-<textarea id="code-column-totals-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="2297" aria-describedby="position-column-totals-task">#file main.c
+2297
+2298
+2299
+2300
+2301
+2302
+2303
+2304
+2305
+2306</pre>
+<textarea id="code-column-totals-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="2306" aria-describedby="position-column-totals-task">#file main.c
 #include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 #include &quot;club.h&quot;
@@ -4035,8 +4044,10 @@ static int is_head(uint8_t *b) {
 }
 
 // Does every row of p lie between
-// its slots and its end?
+// its slots and its end, and share
+// no byte with another row?
 static int fits(struct page *p) {
+    uint8_t used[64] = {0};
     int n = p-&gt;b[0];
     if (n &gt; 31 || p-&gt;b[1] &gt; 64 ||
         room(p) &lt; 0) {
@@ -4052,6 +4063,13 @@ static int fits(struct page *p) {
             at + len &gt; 64 ||
             len &lt; 4 || len &gt; 23) {
             return 0;
+        }
+        while (len &gt; 0) {
+            len--;
+            if (used[at + len]) {
+                return 0;
+            }
+            used[at + len] = 1;
         }
     }
     return 1;

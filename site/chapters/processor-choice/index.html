@@ -7,16 +7,16 @@
 <title>Chapter 37: One program, several processors · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
@@ -24,13 +24,13 @@
 <p class="lead">Run the fast version on a processor that has the instructions, and keep a plain version for every other processor.</p>
 <ol class="lessons">
 <li id="lesson-1" data-moved data-lesson="processor-choice-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">37.1</span> <span class="what"><span class="name">Ask the processor</span> <span class="objective">Know the names SSE2, SSE4.2, AVX2 and AVX-512, and let a program ask which of them the processor has.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-2" data-moved data-lesson="processor-choice-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">37.2</span> <span class="what"><span class="name">A function for newer processors</span> <span class="objective">Build one function for newer processors, and call it only after asking.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-3" data-moved data-lesson="processor-choice-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">37.3</span> <span class="what"><span class="name">Choose once</span> <span class="objective">Choose the version at the start, keep its address, and call it everywhere else without asking again.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="processor-choice-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">37.2</span> <span class="what"><span class="name">A function for newer processors (SSE4.1)</span> <span class="objective">Build one function for newer processors, and call it only after asking.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-3" data-moved data-lesson="processor-choice-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">37.3</span> <span class="what"><span class="name">Choose once (SSE4.1)</span> <span class="objective">Choose the version at the start, keep its address, and call it everywhere else without asking again.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-4" data-moved data-lesson="processor-choice-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">37.4</span> <span class="what"><span class="name">Levels, servers and virtual machines</span> <span class="objective">Say what the levels x86-64-v1 to v4 mean, and which instructions a program sees on a virtual machine.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-5" data-moved data-lesson="processor-choice-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">37.5</span> <span class="what"><span class="name">Another family of processors</span> <span class="objective">Keep versions for Intel, AMD and ARM in one file, and let the compiler take the right one.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-6" data-moved data-lesson="processor-choice-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">37.6</span> <span class="what"><span class="name">Both versions agree</span> <span class="objective">Compare the fast version with the plain one for every length, and find the first length where they differ.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="processor-choice-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">37.5</span> <span class="what"><span class="name">Another family of processors (SSE2 and NEON)</span> <span class="objective">Keep versions for Intel, AMD and ARM in one file, and let the compiler take the right one.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-6" data-moved data-lesson="processor-choice-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">37.6</span> <span class="what"><span class="name">Both versions agree (SSE4.1)</span> <span class="objective">Compare the fast version with the plain one for every length, and find the first length where they differ.</span></span><span class="state" data-state></span></a></li>
 <li id="chapter-task" data-moved data-lesson="processor-choice-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">The fastest version that runs here</span> <span class="objective">Give the database a fast way to find the oldest member, and let it choose the version that the processor can run.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-7" data-optional data-lesson="processor-choice-7"><a href="lesson-7/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Eight at once, with AVX2</span> <span class="objective">Build the same loop for four and for eight lanes, and compare the steps. The build may be slow, above all on a phone.</span></span> <span class="state" data-state></span></a></li>
+<li id="lesson-7" data-optional data-lesson="processor-choice-7"><a href="lesson-7/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Eight at once (AVX2)</span> <span class="objective">Build the same loop for four and for eight lanes, and compare the steps. The build may be slow, above all on a phone.</span></span> <span class="state" data-state></span></a></li>
 <li id="write-it-yourself" data-optional data-lesson="processor-choice-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: what a virtual machine sees</span> <span class="objective">Start from an empty file: keep a group of servers, and say which instructions every virtual machine on it can use.</span></span> <span class="state" data-state></span></a></li>
 </ol>
 <p class="small">The examples were checked with the C compiler GCC 12.2 and the GNU C Library 2.36 on Debian 12, the versions that run on this page. For reference, see the <a href="https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/">GCC 12.2 manual</a> and the <a href="?manual=printf.3" data-manual-page="printf.3">Linux manual page for printf</a>. The manual page is Debian 12’s, like the C library that runs here.</p>

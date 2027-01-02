@@ -129,6 +129,7 @@
     {
       "title": "Compact columns",
       "summary": "Store the columns of your database in fewer bytes, and let newer instructions pack and unpack them in fewer steps.",
+      "project": {"folder": "small-file", "id": "part-8-project", "title": "A table in a small file"},
       "chapters": [
         {"folder": "bit-packing", "title": "Packing numbers into bits",
          "summary": "Store a column in fewer bits, and unpack eight values with one instruction."},

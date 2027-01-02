@@ -7,16 +7,16 @@
 <title>Chapter 44: Half-size floats · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
@@ -27,7 +27,7 @@
 <li id="lesson-2" data-moved data-lesson="half-floats-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">44.2</span> <span class="what"><span class="name">A half has 16 bits</span> <span class="objective">Read a number that is kept in 16 bits: its sign, its power and its ten bits after the 1.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-3" data-moved data-lesson="half-floats-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">44.3</span> <span class="what"><span class="name">From a float to a half</span> <span class="objective">Leave out 13 bits of a float, and round to the nearest half.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-4" data-moved data-lesson="half-floats-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">44.4</span> <span class="what"><span class="name">What does not fit</span> <span class="objective">Know the limits of a half: about 3 digits, whole numbers up to 2048, and nothing above 65504.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-5" data-moved data-lesson="half-floats-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">44.5</span> <span class="what"><span class="name">Four halves with one instruction</span> <span class="objective">Turn four floats into halves at once with F16C, on a processor that has it.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="half-floats-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">44.5</span> <span class="what"><span class="name">Four halves with one instruction (F16C)</span> <span class="objective">Turn four floats into halves at once with F16C, on a processor that has it.</span></span><span class="state" data-state></span></a></li>
 <li id="chapter-task" data-moved data-lesson="half-floats-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">Bars in half the bytes</span> <span class="objective">Keep a column of fractions in halves, four values at a time, and show the largest error.</span></span><span class="state" data-state></span></a></li>
 <li id="write-it-yourself" data-optional data-lesson="half-floats-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: what a half keeps</span> <span class="objective">Start from an empty file: show what is left of a whole number in a half, and find the largest error.</span></span> <span class="state" data-state></span></a></li>
 </ol>
