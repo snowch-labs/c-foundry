@@ -7,20 +7,20 @@
 <title>15.6 Watching a variable · Chapter 15 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5d8800b7682">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5d8800b7682">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5d8800b7682">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=c5d8800b7682">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=c5d8800b7682">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5d8800b7682">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=c5d8800b7682">
-<link rel="stylesheet" href="../../../c-foundry.css?v=c5d8800b7682">
-<script src="../../../theme.js?v=c5d8800b7682"></script>
-<script type="module" src="../../../app.mjs?v=c5d8800b7682"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=66c17b38bbc3">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=66c17b38bbc3">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=66c17b38bbc3">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=66c17b38bbc3">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=66c17b38bbc3">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=66c17b38bbc3">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=66c17b38bbc3">
+<link rel="stylesheet" href="../../../c-foundry.css?v=66c17b38bbc3">
+<script src="../../../theme.js?v=66c17b38bbc3"></script>
+<script type="module" src="../../../app.mjs?v=66c17b38bbc3"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 6 of 6</span></p>
-<article id="lesson-6" data-lesson="find-faults-6" data-timeout="120" data-typed="text" data-debugger data-lines="break 10, then run, then watch p.score, then continue, then print i, then quit" class="pilot-lesson">
+<article id="lesson-6" data-lesson="find-faults-6" data-timeout="120" data-typed="text" data-debugger data-lines="break 10, then run, then watch p.score, then continue, then print i, then quit" data-fix-lines="break 12, then run, then watch score, then continue, then quit" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">15.6 Watching a variable</h1>
 <div class="intro">
 <p>A variable can change in a line that does not name it. The command watch stops the program each time the value of a variable changes, wherever that happens. Then continue runs the program on to the next stop.</p>
@@ -147,27 +147,7 @@ $1 = 4
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-find-faults-6" data-fix data-fix-variant-pattern="\bint\s+score\s*=\s*0\s*;" data-fix-variant-replacement="int score = 50;" data-fix-variant-find="the line that sets score to 0" data-fix-variant-change="score starting at 50" aria-label="Fix this code">
-<p data-fix-goal>A new game should start with 3 lives, level 1 and score 0. Output shows level 0 and score 1. Someone stopped the program in GDB at line 12, and watched score. The program has one fault.</p>
-<div class="wanted-output">
-<p>GDB showed:</p>
-<pre>(gdb) break 12
-Breakpoint 1 at 0x1179: file main.c, line 12.
-(gdb) run
-
-Breakpoint 1, main () at main.c:12
-12	    start(&amp;lives, &amp;score);
-(gdb) watch score
-Hardware watchpoint 2: score
-(gdb) continue
-Continuing.
-
-Hardware watchpoint 2: score
-
-Old value = 0
-New value = 1
-start (lives=0x7fffffffec18, level=0x7fffffffec14) at main.c:6
-6	}</pre>
-</div>
+<p data-fix-goal>A new game should start with 3 lives, level 1 and score 0. Output shows level 0 and score 1. The program has one fault. To see what changes score, choose Run in GDB and type break 12, run, watch score, continue and quit. The first start of GDB downloads about 41 MB.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>Lives 3
@@ -196,7 +176,7 @@ int main(void) {
 Level 1
 Score 50</pre>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets score to 0.</template>
-<template data-hint-general>GDB stopped in start right after line 5, which sets *level. So the pointer level in start holds the address of score. Which address does line 12 hand over?</template>
+<template data-hint-general>In GDB, the watchpoint stops in start right after line 5, which sets *level. So the pointer level in start holds the address of score. Which address does line 12 hand over?</template>
 <template data-fix-pass>start gets the address of level now, so the score stays as it was.</template>
 <template data-answer data-answer-lines="12"><p>Hand over the address of level:</p>
 <pre class="code-block">    start(&amp;lives, &amp;level);</pre>

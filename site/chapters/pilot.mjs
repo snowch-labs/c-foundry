@@ -312,6 +312,11 @@ export function mount(main, {runner, environment, built}) {
     lesson.code.readOnly = lesson.busy;
     // Busy buttons stay focusable, so a keyboard user keeps their place.
     lesson.build.setAttribute('aria-disabled', String(lesson.busy));
+    // Run in GDB belongs to the fix step, and gives way to Stop program as Build and run does.
+    if (lesson.gdb) {
+      lesson.gdb.hidden = lesson.mode !== 'fix' || Boolean(lesson.session?.begun);
+      lesson.gdb.setAttribute('aria-disabled', String(lesson.busy));
+    }
     lesson.reset.disabled = lesson.busy;
     showReset(lesson);
     if (lesson.form) {
@@ -1049,6 +1054,12 @@ export function mount(main, {runner, environment, built}) {
     // The learner is at another step by now. This program was for the step before.
     if (lesson.project?.stage !== stage) return;
     const message = session.debug ? gdbEnd(turn, timeout) : endMessage(turn, timeout);
+    // GDB on the program to fix was for reading. Build and run checks the fix.
+    if (session.debug && mode === 'fix') {
+      if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message);
+      lesson.status.textContent = message + ' Build and run checks your fix.';
+      return;
+    }
     if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message + (typedCheck(lesson, mode) && turn.state === 'stop' ? ' To check your ' + (lesson.task ? 'program' : 'fix') + ', let the program end.' : ''));
     lesson.status.textContent = message;
     if (typedCheck(lesson, mode)) checkInputs(lesson, session, turn);
@@ -1177,7 +1188,9 @@ export function mount(main, {runner, environment, built}) {
       (/\bkept\b/.test(reason) ? '' : ' Your code and output are kept.') + next;
   }
 
-  function request(lesson) {
+  // gdb: in the fix step of a lesson with data-debugger, run the program to fix in GDB.
+  // That run shows GDB's own output for the learner to read, and checks nothing.
+  function request(lesson, gdb = false) {
     if (lesson.busy) return;
     const text = lesson.code.value;
     // A wrong name or a stray #file line: words, not a build. The work is saved as it is.
@@ -1233,10 +1246,12 @@ export function mount(main, {runner, environment, built}) {
     // A program that still waits goes when the next one starts.
     if (lesson.session) endSession(lesson);
     // A lesson with data-debugger runs its example in GDB, which the learner types into.
-    // Its program to fix runs alone, as in other lessons.
+    // Build and run checks its program to fix alone, as in other lessons; Run in GDB runs
+    // that program in GDB, as the example ran, and checks nothing.
     const debug = lesson.article.dataset.debugger !== undefined;
-    if (debug && mode !== 'fix') data.debug = true;
-    const session = lesson.input && !(debug && mode === 'fix') ? openSession(lesson, data, text, timeout) : null;
+    const inGdb = debug && (mode !== 'fix' || gdb);
+    if (inGdb) data.debug = true;
+    const session = lesson.input && (!debug || inGdb) ? openSession(lesson, data, text, timeout) : null;
     let settled = false, done, compiling = null, took = null;
     if (usesGpu(lesson)) markGpuBuild(true);
     const run = running = {runId: data.runId, settled: new Promise(resolve => { done = resolve; })};
@@ -1274,8 +1289,10 @@ export function mount(main, {runner, environment, built}) {
         if (lesson.session === session) turned(lesson, session, reply.turn);
       } else {
         finish(lesson, text, timeout, reply);
-        if (lesson.form) afterRun(lesson, mode, text, reply, timeout);
-        else if (!lesson.done) wrongTry(lesson, reply);
+        // Run in GDB on the program to fix is for reading: it is neither a check nor a try.
+        const gdbFix = inGdb && mode === 'fix';
+        if (lesson.form && !gdbFix) afterRun(lesson, mode, text, reply, timeout);
+        else if (!lesson.done && !gdbFix) wrongTry(lesson, reply);
       }
       controls(lesson);
       // After the result is on the page, so that an offer goes under it.
@@ -1960,6 +1977,17 @@ export function mount(main, {runner, environment, built}) {
   }
 
   for (const lesson of lessons) {
+    // In a lesson with GDB the program to fix can run in GDB too (request).
+    if (lesson.form && lesson.article.dataset.debugger !== undefined && lesson.article.dataset.typed !== undefined) {
+      lesson.gdb = document.createElement('button');
+      lesson.gdb.type = 'button';
+      lesson.gdb.className = 'gdb-button';
+      lesson.gdb.dataset.gdb = '';
+      lesson.gdb.textContent = 'Run in GDB';
+      lesson.gdb.hidden = true;
+      lesson.build.after(' ', lesson.gdb);
+      lesson.gdb.addEventListener('click', () => request(lesson, true));
+    }
     if (lesson.project) atStep(lesson, null);
     restore(lesson);
     controls(lesson);
