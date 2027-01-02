@@ -7,16 +7,16 @@
 <title>Chapter 42: Numbers of any length · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
@@ -27,8 +27,8 @@
 <li id="lesson-2" data-moved data-lesson="varints-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">42.2</span> <span class="what"><span class="name">Read them back</span> <span class="objective">Read numbers of different lengths that stand one after another, and find where each one ends.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-3" data-moved data-lesson="varints-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">42.3</span> <span class="what"><span class="name">A number that does not end</span> <span class="objective">Refuse a varint that is cut short or too long, without reading past the data.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-4" data-moved data-lesson="varints-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">42.4</span> <span class="what"><span class="name">Gaps are smaller than ids</span> <span class="objective">Store the distance from each id to the next, so that a sorted column of large numbers becomes small.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-5" data-moved data-lesson="varints-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">42.5</span> <span class="what"><span class="name">The width in one step</span> <span class="objective">Count the zeros in front of a number with LZCNT, and work out how many bits and bytes it needs.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-6" data-moved data-lesson="varints-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">42.6</span> <span class="what"><span class="name">Wrong, and no message</span> <span class="objective">Know that LZCNT does not stop an older processor, but gives another number, and ask for exactly the instruction that you use.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="varints-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">42.5</span> <span class="what"><span class="name">The width in one step (LZCNT)</span> <span class="objective">Count the zeros in front of a number with LZCNT, and work out how many bits and bytes it needs.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-6" data-moved data-lesson="varints-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">42.6</span> <span class="what"><span class="name">Wrong, and no message (LZCNT)</span> <span class="objective">Know that LZCNT does not stop an older processor, but gives another number, and ask for exactly the instruction that you use.</span></span><span class="state" data-state></span></a></li>
 <li id="chapter-task" data-moved data-lesson="varints-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">Ids in one byte each</span> <span class="objective">Let the database write its ids beside the ages, one byte for most of them.</span></span><span class="state" data-state></span></a></li>
 <li id="write-it-yourself" data-optional data-lesson="varints-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: a number as its bytes</span> <span class="objective">Start from an empty file: show the varint of every number that is typed, and count the bytes.</span></span> <span class="state" data-state></span></a></li>
 </ol>

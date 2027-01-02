@@ -891,6 +891,496 @@
    ],
    "phase": "status",
    "hint": "Your program stopped with an error."
+  },
+  {
+   "project": "small-file",
+   "step": 1,
+   "name": "the program as the step finds it, with a note",
+   "from": 0,
+   "replace": [
+    [
+     "// The small file, for now",
+     "// My small file, for now"
+    ]
+   ],
+   "phase": "output",
+   "hint": "club.col has 5 bytes fewer than the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 1,
+   "name": "the lowest byte first in put2 and get2",
+   "from": 1,
+   "replace": [
+    [
+     "    put1(b, at, x >> 8);\n    put1(b, at, x);",
+     "    put1(b, at, x);\n    put1(b, at, x >> 8);"
+    ],
+    [
+     "    int high = get1(b, at);\n    return high << 8 | get1(b, at);",
+     "    int low = get1(b, at);\n    return get1(b, at) << 8 | low;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is right, but the bytes are not."
+  },
+  {
+   "project": "small-file",
+   "step": 1,
+   "name": "put4 and get4 as memory has the number",
+   "from": 1,
+   "replace": [
+    [
+     "static void put4(uint8_t *b, int *at,\n                 uint32_t x) {\n    for (int i = 3; i >= 0; i--) {\n        put1(b, at, x >> (8 * i));\n    }\n}",
+     "static void put4(uint8_t *b, int *at,\n                 uint32_t x) {\n    uint8_t *from = (uint8_t *)&x;\n    for (int i = 0; i < 4; i++) {\n        put1(b, at, from[i]);\n    }\n}"
+    ],
+    [
+     "static uint32_t get4(uint8_t *b,\n                     int *at) {\n    uint32_t x = 0;\n    for (int i = 0; i < 4; i++) {\n        x = x << 8 | get1(b, at);\n    }\n    return x;\n}",
+     "static uint32_t get4(uint8_t *b,\n                     int *at) {\n    uint32_t x;\n    uint8_t *to = (uint8_t *)&x;\n    for (int i = 0; i < 4; i++) {\n        to[i] = get1(b, at);\n    }\n    return x;\n}"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is right, but the bytes are not."
+  },
+  {
+   "project": "small-file",
+   "step": 1,
+   "name": "the version is never looked at",
+   "from": 1,
+   "replace": [
+    [
+     "    if (get1(b, &at) != start[4]) {\n        return VERSION;\n    }",
+     "    get1(b, &at);"
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file whose start was changed."
+  },
+  {
+   "project": "small-file",
+   "step": 1,
+   "name": "no letter is looked at",
+   "from": 1,
+   "replace": [
+    [
+     "        if (get1(b, &at) != start[i]) {\n            return NOT_OURS;\n        }",
+     "        get1(b, &at);"
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file whose start was changed."
+  },
+  {
+   "project": "small-file",
+   "step": 1,
+   "name": "MARK and the number of members, and no letters or version",
+   "from": 1,
+   "replace": [
+    [
+     "    for (int i = 0; i < 5; i++) {\n        put1(b, &at, start[i]);\n    }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "club.col has 5 bytes fewer than the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 2,
+   "name": "7 bits for every column",
+   "from": 2,
+   "replace": [
+    [
+     "        while (a[i] >> w != 0) {\n            w++;\n        }",
+     "        if (a[i] >= 0) {\n            w = 7;\n        }"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is not the one that the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 2,
+   "name": "each number starts in a byte of its own",
+   "from": 2,
+   "replace": [
+    [
+     "    int size = (n * w + 7) / 8;",
+     "    int size = (w + 7) / 8 * n;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is not the one that the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 2,
+   "name": "the highest bit of a byte first",
+   "from": 2,
+   "replace": [
+    [
+     "            bit << (i % 8);",
+     "            bit << (7 - i % 8);"
+    ],
+    [
+     "                  (i % 8);",
+     "                  (7 - i % 8);"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is right, but the bytes are not."
+  },
+  {
+   "project": "small-file",
+   "step": 3,
+   "name": "every length in one byte, the number in front too",
+   "from": 3,
+   "replace": [
+    [
+     "    while (x > 127) {\n        put1(b, at, (x & 127) | 128);\n        x = x >> 7;\n    }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is not the one that the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 3,
+   "name": "a second byte only above 128",
+   "from": 3,
+   "replace": [
+    [
+     "    while (x > 127) {",
+     "    while (x > 128) {"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is not the one that the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 3,
+   "name": "8 letters for every name",
+   "from": 3,
+   "replace": [
+    [
+     "        for (int k = 0; s[k] != '\\0';\n             k++) {",
+     "        for (int k = 0; k < 8;\n             k++) {"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is not the one that the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 3,
+   "name": "a length in front of each name",
+   "from": 3,
+   "replace": [
+    [
+     "                   strlen(t->name[i]));\n    }\n    for (int i = 0; i < t->n; i++) {\n",
+     "                   strlen(t->name[i]));\n"
+    ],
+    [
+     "        get_varint(b, at, &len[i]);\n    }\n    for (int i = 0; i < t->n; i++) {\n",
+     "        get_varint(b, at, &len[i]);\n"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is right, but the bytes are not."
+  },
+  {
+   "project": "small-file",
+   "step": 3,
+   "name": "the number in front is not compared",
+   "from": 3,
+   "replace": [
+    [
+     "    return used == size;",
+     "    return used > 0 && size < 9000;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The number in front of the names was changed here, and read_small took the file."
+  },
+  {
+   "project": "small-file",
+   "step": 3,
+   "name": "the names are jumped over with the number in front",
+   "from": 3,
+   "replace": [
+    [
+     "    uint32_t used = *at - first;\n    return used == size;",
+     "    *at = first + size;\n    return 1;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The number in front of the names was changed here, and read_small took the file."
+  },
+  {
+   "project": "small-file",
+   "step": 3,
+   "name": "the names are written in the new way, and read in the old one",
+   "from": 3,
+   "replace": [
+    [
+     "static int get_names(uint8_t *b,\n                     int *at,\n                     struct table *t) {\n    uint32_t size;\n    uint32_t len[120];\n    get_varint(b, at, &size);\n    int first = *at;\n    for (int i = 0; i < t->n; i++) {\n        get_varint(b, at, &len[i]);\n    }\n    for (int i = 0; i < t->n; i++) {\n        int k = len[i];\n        t->name[i][k] = '\\0';\n        for (int j = 0; j < k; j++) {\n            t->name[i][j] =\n                get1(b, at);\n        }\n    }\n    uint32_t used = *at - first;\n    return used == size;\n}",
+     "static int get_names(uint8_t *b,\n                     int *at,\n                     struct table *t) {\n    for (int i = 0; i < t->n; i++) {\n        for (int k = 0; k < 8; k++) {\n            t->name[i][k] =\n                get1(b, at);\n        }\n    }\n    return 1;\n}"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The file came back with other members than the table has."
+  },
+  {
+   "project": "small-file",
+   "step": 4,
+   "name": "halves one by one, without the choice",
+   "from": 4,
+   "replace": [
+    [
+     "    if (has_f16c()) {\n        pack_half = pack_fast;\n        open_half = open_fast;\n    }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is right, but the halves were not made in the way that the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 4,
+   "name": "the fast versions without a question",
+   "from": 4,
+   "replace": [
+    [
+     "    if (has_f16c()) {\n        pack_half = pack_fast;\n        open_half = open_fast;\n    }\n",
+     "    pack_half = pack_fast;\n    open_half = open_fast;\n"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The program did not open the halves as the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 4,
+   "name": "heights as they were, and the choice made",
+   "from": 3,
+   "replace": [
+    [
+     "    open_half = open_plain;\n",
+     "    open_half = open_plain;\n    if (has_f16c()) {\n        pack_half = pack_fast;\n        open_half = open_fast;\n    }\n"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The heights still take 4 bytes each."
+  },
+  {
+   "project": "small-file",
+   "step": 4,
+   "name": "centimetres in 16 bits",
+   "from": 4,
+   "replace": [
+    [
+     "    pack_half(f, n, h);",
+     "    for (int i = 0; i < n; i++) {\n        h[i] = f[i] * 100 + 0.5f;\n    }"
+    ],
+    [
+     "    open_half(h, n, f);",
+     "    for (int i = 0; i < n; i++) {\n        f[i] = h[i] / 100.0f;\n    }"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is right, but the halves were not made in the way that the page wanted."
+  },
+  {
+   "project": "small-file",
+   "step": 4,
+   "name": "the error with its sign",
+   "from": 4,
+   "replace": [
+    [
+     "        if (d < 0) {\n            d = -d;\n        }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "The largest error says that nothing was lost, or less than was."
+  },
+  {
+   "project": "small-file",
+   "step": 4,
+   "name": "only the first height is compared",
+   "from": 4,
+   "replace": [
+    [
+     "float worst(float *a, float *b,\n            int n) {\n    float most = 0;\n    for (int i = 0; i < n; i++) {\n        float d = a[i] - b[i];\n        if (d < 0) {\n            d = -d;\n        }\n        if (d > most) {\n            most = d;\n        }\n    }\n    return most;\n}",
+     "float worst(float *a, float *b,\n            int n) {\n    float d = 0;\n    if (n > 0) {\n        d = a[0] - b[0];\n    }\n    return d;\n}"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The largest error says that nothing was lost, or less than was."
+  },
+  {
+   "project": "small-file",
+   "step": 4,
+   "name": "the lowest byte of a half first",
+   "from": 4,
+   "replace": [
+    [
+     "        put2(b, at, h[i]);",
+     "        put1(b, at, h[i]);\n        put1(b, at, h[i] >> 8);"
+    ],
+    [
+     "        h[i] = get2(b, at);",
+     "        h[i] = get1(b, at);\n        h[i] |= get1(b, at) << 8;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The size is right, but the bytes are not."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "the check byte is written, and never compared",
+   "from": 5,
+   "replace": [
+    [
+     "    if (mix(0, b, size - 1) !=\n        b[size - 1]) {\n        return DAMAGED;\n    }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file that is not right, and the table changed."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "the check byte is only written",
+   "from": 4,
+   "replace": [
+    [
+     "                t->n);\n    return at;",
+     "                t->n);\n    put1(b, &at, mix(0, b, at));\n    return at;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file that was cut short."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "the bytes behind the columns may be left over",
+   "from": 5,
+   "replace": [
+    [
+     "at != size - 1",
+     "at > size - 1"
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file made by hand, whose check byte is right."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "a varint may have 10 bytes",
+   "from": 5,
+   "replace": [
+    [
+     "    for (int i = 0; i < 5; i++) {\n        uint32_t v",
+     "    for (int i = 0; i < 10; i++) {\n        uint32_t v"
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file made by hand, whose check byte is right."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "the check byte alone is trusted",
+   "from": 4,
+   "replace": [
+    [
+     "                t->n);\n    return at;",
+     "                t->n);\n    put1(b, &at, mix(0, b, at));\n    return at;"
+    ],
+    [
+     "    struct table u = {0};\n    u.n",
+     "    if (mix(0, b, size - 1) !=\n        b[size - 1]) {\n        return DAMAGED;\n    }\n    struct table u = {0};\n    u.n"
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file made by hand, whose check byte is right."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "nothing is said of the bytes behind the columns",
+   "from": 5,
+   "replace": [
+    [
+     "    if (!ok || at != size - 1) {",
+     "    if (!ok) {"
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file made by hand, whose check byte is right."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "a varint that does not end is taken",
+   "from": 5,
+   "replace": [
+    [
+     "        if (!get_varint(b, at,\n                        &len[i]) ||\n            len[i] > 7) {",
+     "        get_varint(b, at, &len[i]);\n        if (len[i] > 7) {"
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file made by hand, whose check byte is right."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "any width is taken",
+   "from": 5,
+   "replace": [
+    [
+     "    if (w > 16) {\n        return 0;\n    }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small took a file made by hand, whose check byte is right."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "a width above 8 is refused",
+   "from": 5,
+   "replace": [
+    [
+     "    if (w > 16) {",
+     "    if (w > 8) {"
+    ]
+   ],
+   "phase": "output",
+   "hint": "read_small refused the file with another reason than the page wanted, or a file that is right."
+  },
+  {
+   "project": "small-file",
+   "step": 5,
+   "name": "the table changes before the checks",
+   "from": 5,
+   "replace": [
+    [
+     "    // Only the check byte is left\n",
+     "    *t = u;\n"
+    ]
+   ],
+   "phase": "output",
+   "hint": "show printed another table than the page wanted."
   }
  ]
 }

@@ -177,9 +177,13 @@ async function verify(browser) {
     assert.match(fourth, /link "Chapter 21 Growing arrays and linked lists"[^]*link "Chapter 22 Stacks and queues"[^]*link "Chapter 23 Hash tables"[^]*link "Chapter 24 Search trees"[^]*link "Chapter 25 Heaps"[^]*link "Chapter 26 Graphs"/);
     assert.doesNotMatch(fourth, /Planned/);
     assert.match(fourth, /link "Project: a list that is fast Optional"'?:\s*- \/url: projects\/list-that-is-fast\/\s*$/);
+    // Part 8 has Chapters 41 to 44, and its project.
+    const eighth = await parts.nth(7).ariaSnapshot();
+    assert.match(eighth, /link "Chapter 41 Packing numbers into bits"[^]*link "Chapter 44 Half-size floats"/);
+    assert.match(eighth, /link "Project: a table in a small file Optional"'?:\s*- \/url: projects\/small-file\/\s*$/);
     // No part plans a project now: each one has its page, or the part has none.
     assert.doesNotMatch(await page.locator('main').innerText(), /Optional project/);
-    assert.equal(await page.locator('main [data-project]').count(), 4);
+    assert.equal(await page.locator('main [data-project]').count(), 5);
     const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());

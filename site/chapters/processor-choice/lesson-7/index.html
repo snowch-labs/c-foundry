@@ -4,24 +4,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>37.7 Eight at once, with AVX2 · Chapter 37 · C Foundry</title>
+<title>37.7 Eight at once (AVX2) · Chapter 37 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6476cb8cb654">
+<script src="../../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 37: One program, several processors</a> <span>Optional</span></p>
 <article id="lesson-7" data-lesson="processor-choice-7" data-compiler="gcc" data-needs="simd" data-files class="pilot-lesson">
-<h1 aria-describedby="lesson-place">37.7 Eight at once, with AVX2</h1>
+<h1 aria-describedby="lesson-place">37.7 Eight at once (AVX2)</h1>
 <div class="intro">
 <p>With AVX2, a register has 256 bits, and one instruction works on eight int values. The names grow with it: __m256i in place of __m128i, and <code>_mm256_add_epi32</code> in place of _mm_add_epi32. They come from immintrin.h.</p>
 <p>by_four and by_eight, in birthday.c, both make 20 ages one higher. They count the steps with SIMD, and the ages that are done alone at the end. main runs by_eight only if the processor has AVX2, and it does here.</p>

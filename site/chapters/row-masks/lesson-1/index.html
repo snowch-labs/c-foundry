@@ -4,24 +4,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>39.1 Four comparisons at once · Chapter 39 · C Foundry</title>
+<title>39.1 Four comparisons at once (SSE2) · Chapter 39 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6476cb8cb654">
+<script src="../../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 39: Choosing rows with a mask</a> <span>Lesson 1 of 5</span></p>
 <article id="lesson-1" data-lesson="row-masks-1" data-compiler="gcc" data-needs="simd" data-files class="pilot-lesson">
-<h1 aria-describedby="lesson-place">39.1 Four comparisons at once</h1>
+<h1 aria-describedby="lesson-place">39.1 Four comparisons at once (SSE2)</h1>
 <div class="intro">
 <p>To choose rows, a program compares each age with a limit, and an if decides. With four lanes there are four answers at once, and one if cannot follow four of them. So the comparison does not decide anything. It writes an answer into each lane, and the four answers together are called a mask.</p>
 <p>_mm_cmpgt_epi32 asks for each lane whether the first number is greater than the second. A lane with the answer yes gets 1 in all of its 32 bits, and one with the answer no gets 0 in all of them. above, in above.c, stores the answers for the limit 30 as int values.</p>
@@ -214,14 +214,14 @@ int main(void) {
 <p>30 > 19 is true, and 30 > 30 is not, so the age 30 is not marked.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><strong>Lesson 39.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 39.2 From four lanes to four bits</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 39.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 39.2 From four lanes to four bits (SSE2)</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 39 lessons</a><a rel="next" href="../lesson-2/">Next: 39.2 From four lanes to four bits</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 39 lessons</a><a rel="next" href="../lesson-2/">Next: 39.2 From four lanes to four bits (SSE2)</a></nav>
 </main>
 <footer>
 <details class="source-details">

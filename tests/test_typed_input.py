@@ -401,6 +401,34 @@ class DamagedFile(unittest.TestCase):
                 self.assertEqual(said('find 1', 'end')[1].split('\n')[0], '1 Ana 34')
                 self.assertFalse((Path(folder)/'.log').exists())
 
+    def test_rows_that_overlap_are_refused(self):
+        """A club.db made by hand: 12 pages, each with 29 slots that all lead to one row. Every row lies inside its page
+        and the check byte is right, but 348 rows would write past the index (Chapters 32 on). No byte may be in two rows."""
+        def club(page):
+            whole = bytes([12, 0, 0, 0]) + page * 12
+            check = 0
+            for byte in whole:
+                check ^= byte
+            return b'CLUB\x02\0\0\0' + whole + bytes([check])
+        row = bytes([7, 0, 30, ord('A')])
+        same = bytes([29, 60]) + bytes([60, 4]) * 29 + row
+        # Two rows that share one byte, the last of the first and the first of the second
+        touch = bytes([2, 57, 57, 4, 60, 4]) + bytes(51) + bytes([1, 0, 30]) + row
+        # The same two rows side by side: a right file
+        apart = bytes([2, 56, 56, 4, 60, 4]) + bytes(50) + bytes([1, 0, 30, ord('B')]) + row
+        databases = [task for task in TASKS if 'static int fits(struct page *p)' in task['solutions'][0]]
+        self.assertEqual([task['lesson'] for task in databases], [name + '-task' for name in (
+            'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks',
+            'column-totals', 'bit-packing', 'varints', 'byte-order', 'half-floats')])
+        for task in databases:
+            with self.subTest(task['lesson']), tempfile.TemporaryDirectory() as folder:
+                sources = write_program(folder, task['solutions'][0])
+                subprocess.run([compiler(), '-std=c17', '-Wall', '-Wextra', '-Werror', *sources, '-o', 'program'], cwd=folder, check=True, timeout=60)
+                for name, page, right in (('same', same, False), ('touch', touch, False), ('apart', apart, True)):
+                    (Path(folder)/'club.db').write_bytes(club(page))
+                    ran = subprocess.run(['./program'], cwd=folder, input='end\n', capture_output=True, text=True, timeout=10)
+                    self.assertEqual((name, ran.returncode, ran.stdout), (name, 0, '> ' if right else 'club.db is not right\n> '))
+
 
 def task_test(task):
     def test(self):

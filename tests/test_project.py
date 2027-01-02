@@ -46,15 +46,15 @@ class Projects(unittest.TestCase):
             self.assertIn(f'href="projects/{item["folder"]}/"', (ROOT/'site/index.html').read_text())
 
     def test_a_planned_project_is_a_plain_row(self):
-        """Parts 1 to 4 each have their project now (issue 105), and parts 5 on have none, so no part plans one.
+        """Parts 1 to 4 and 8 each have their project now (issue 105), and the others have none, so no part plans one.
         A planned project would be a row of text marked Planned, as a planned chapter is: no link, no
         data-project, nothing that counts (test_a_project_in_the_plan_has_a_page_or_is_planned)."""
         plan = contents.read_plan()
         self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project', {}).get('planned')], [])
-        self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project')], [1, 2, 3, 4])
+        self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project')], [1, 2, 3, 4, 8])
         home = (ROOT/'site/index.html').read_text()
         self.assertNotIn('<span class="what">Optional project</span>', home)
-        for number in (1, 2, 3, 4):
+        for number in (1, 2, 3, 4, 8):
             part = home.split('<span class="home-label">Part ')[number]
             rows = part[part.index('<ol class="home-rows">'):part.index('</ol>')]
             # Last in its part, after the chapters.
@@ -95,7 +95,7 @@ class Projects(unittest.TestCase):
                     self.assertLessEqual(max(map(len, program.splitlines())), 48)
 
                 def right(number, item):
-                    out = subprocess.run(['./program'], cwd=Path(folder)/f'p{number}', input='\n'.join(item['lines']) + '\n', capture_output=True, text=True, timeout=10)
+                    out = subprocess.run(['./program'], cwd=Path(folder)/f'p{number}', input='\n'.join(item['lines']) + '\n', capture_output=True, text=True, errors='replace', timeout=10)
                     return out.returncode == 0 and out.stdout == ''.join(item['turns'])
                 for number, step in enumerate(steps(page), 1):
                     inputs = json.loads(re.search(r'data-project-inputs>(.*?)</script>', step, re.S)[1])
@@ -133,7 +133,7 @@ class Projects(unittest.TestCase):
         if node is None:
             self.skipTest('Node.js is unavailable')
         tries = json.loads((ROOT/'tests/project-tries.json').read_text())['tries']
-        self.assertEqual(len(tries), 64)
+        self.assertEqual(len(tries), 97)
         for item in tries:
             with self.subTest(project=item['project'], step=item['step'], name=item['name']):
                 page = PAGES[item['project']]
@@ -153,7 +153,7 @@ class Projects(unittest.TestCase):
                     subprocess.run(['gcc', '-std=c17', '-w', '-o', 'program', *sorted(name for name in files(program) if name.endswith('.c'))], cwd=folder, check=True)
                     results = []
                     for one in inputs:
-                        out = subprocess.run(['./program'], cwd=folder, input='\n'.join(one['lines']) + '\n', capture_output=True, text=True, timeout=10)
+                        out = subprocess.run(['./program'], cwd=folder, input='\n'.join(one['lines']) + '\n', capture_output=True, text=True, errors='replace', timeout=10)
                         # Each question ends in "? ", where the page types the next line.
                         parts = out.stdout.split('? ')
                         results.append({'turns': [part + '? ' for part in parts[:-1]] + [parts[-1]], 'state': 'exit', 'err': '',

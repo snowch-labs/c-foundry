@@ -4,24 +4,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>37.3 Choose once · Chapter 37 · C Foundry</title>
+<title>37.3 Choose once (SSE4.1) · Chapter 37 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6476cb8cb654">
+<script src="../../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 37: One program, several processors</a> <span>Lesson 3 of 6</span></p>
 <article id="lesson-3" data-lesson="processor-choice-3" data-compiler="gcc" data-needs="simd" data-files class="pilot-lesson">
-<h1 aria-describedby="lesson-place">37.3 Choose once</h1>
+<h1 aria-describedby="lesson-place">37.3 Choose once (SSE4.1)</h1>
 <div class="intro">
 <p>A program with two versions of a function has to choose. It would be easy to forget the question at one of many calls. So the program asks once, when it starts, and keeps the address of the right version in a variable (<a href="../../more-pointers/lesson-1/">Lesson 11.1</a>). Every other part calls through that variable.</p>
 <p>In top.c, top is that variable. choose puts top_fast in it if the processor has SSE4.1, and else top_plain. main first acts as if the processor were old, and then really asks. Both versions count their steps.</p>
@@ -298,7 +298,7 @@ Radio:\ hello(?![\s\S])" data-when-source="void choose\(int has\) \{\s*if \(has 
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 37.2 A function for newer processors</a><a rel="next" href="../lesson-4/">Next: 37.4 Levels, servers and virtual machines</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 37.2 A function for newer processors (SSE4.1)</a><a rel="next" href="../lesson-4/">Next: 37.4 Levels, servers and virtual machines</a></nav>
 </main>
 <footer>
 <details class="source-details">

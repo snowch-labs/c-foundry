@@ -7,27 +7,27 @@
 <title>Chapter 36: Several values at once · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
 <h1>Chapter 36: Several values at once</h1>
 <p class="lead">Add several numbers with one instruction, and handle the numbers left over.</p>
 <ol class="lessons">
-<li id="lesson-1" data-moved data-lesson="lanes-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">36.1</span> <span class="what"><span class="name">Four additions in one step</span> <span class="objective">Load four numbers at once, add four pairs with one instruction, and store the four sums.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-2" data-moved data-lesson="lanes-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">36.2</span> <span class="what"><span class="name">The numbers left over</span> <span class="objective">Work through a list of any length: full groups of four first, and then the last numbers one by one.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-3" data-moved data-lesson="lanes-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">36.3</span> <span class="what"><span class="name">One sum from four lanes</span> <span class="objective">Keep four sums side by side, and add them together at the end.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-4" data-moved data-lesson="lanes-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">36.4</span> <span class="what"><span class="name">Many small lanes</span> <span class="objective">Choose between many small lanes and a few large ones, and say what happens when a lane is too small.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-5" data-moved data-lesson="lanes-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">36.5</span> <span class="what"><span class="name">Any order, the same result</span> <span class="objective">Say which calculations can be split over lanes, and mix 16 bytes at once into a check byte.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-1" data-moved data-lesson="lanes-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">36.1</span> <span class="what"><span class="name">Four additions in one step (SSE2)</span> <span class="objective">Load four numbers at once, add four pairs with one instruction, and store the four sums.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="lanes-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">36.2</span> <span class="what"><span class="name">The numbers left over (SSE2)</span> <span class="objective">Work through a list of any length: full groups of four first, and then the last numbers one by one.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-3" data-moved data-lesson="lanes-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">36.3</span> <span class="what"><span class="name">One sum from four lanes (SSE2)</span> <span class="objective">Keep four sums side by side, and add them together at the end.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-4" data-moved data-lesson="lanes-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">36.4</span> <span class="what"><span class="name">Many small lanes (SSE2)</span> <span class="objective">Choose between many small lanes and a few large ones, and say what happens when a lane is too small.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="lanes-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">36.5</span> <span class="what"><span class="name">Any order, the same result (SSE2)</span> <span class="objective">Say which calculations can be split over lanes, and mix 16 bytes at once into a check byte.</span></span><span class="state" data-state></span></a></li>
 <li id="chapter-task" data-moved data-lesson="lanes-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">Sixteen bytes at once</span> <span class="objective">Let the database mix the check bytes of its files 16 bytes at a time.</span></span><span class="state" data-state></span></a></li>
 <li id="write-it-yourself" data-optional data-lesson="lanes-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: four sums</span> <span class="objective">Start from an empty file: keep a list of numbers, and add it up in four lanes.</span></span> <span class="state" data-state></span></a></li>
 </ol>

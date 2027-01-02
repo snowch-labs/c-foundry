@@ -7,16 +7,16 @@
 <title>Chapter 35 task: change a program you did not write · Chapter 35 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6476cb8cb654">
+<script src="../../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 35: Testing and finishing</a> <span>Chapter task</span></p>
@@ -2017,8 +2017,17 @@ Pages read: 3
 1957
 1958
 1959
-1960</pre>
-<textarea id="code-finish-database-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="1960" aria-describedby="position-finish-database-task">#file main.c
+1960
+1961
+1962
+1963
+1964
+1965
+1966
+1967
+1968
+1969</pre>
+<textarea id="code-finish-database-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="1969" aria-describedby="position-finish-database-task">#file main.c
 #include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 #include &quot;club.h&quot;
@@ -3275,8 +3284,10 @@ static int is_head(uint8_t *b) {
 }
 
 // Does every row of p lie between
-// its slots and its end?
+// its slots and its end, and share
+// no byte with another row?
 static int fits(struct page *p) {
+    uint8_t used[64] = {0};
     int n = p-&gt;b[0];
     if (n &gt; 31 || p-&gt;b[1] &gt; 64 ||
         room(p) &lt; 0) {
@@ -3292,6 +3303,13 @@ static int fits(struct page *p) {
             at + len &gt; 64 ||
             len &lt; 4 || len &gt; 23) {
             return 0;
+        }
+        while (len &gt; 0) {
+            len--;
+            if (used[at + len]) {
+                return 0;
+            }
+            used[at + len] = 1;
         }
     }
     return 1;
@@ -3992,14 +4010,14 @@ void test(int n) {
 <pre class="output" data-output tabindex="0" aria-labelledby="output-finish-database-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="51,477,1505-1510,1737,1812,1840"><p>In place of line 50 of main.c:</p>
+<template data-answer data-answer-lines="51,477,1514-1519,1746,1821,1849"><p>In place of line 50 of main.c:</p>
 <pre class="code-block">        s = change(c, OUT, &amp;w-&gt;row);
     } else if (w-&gt;what == CHANGE) {
         s = new_age(c, &amp;w-&gt;row);</pre>
 <p>In place of line 316 of club.h:</p>
 <pre class="code-block">enum what { ADD, DROP, FILL, FIND,
             CHANGE,</pre>
-<p>In place of lines 326 to 331 of club.c:</p>
+<p>In place of lines 335 to 340 of club.c:</p>
 <pre class="code-block">    struct place at;
     struct row old;
     if (r-&gt;age &gt; 120) {

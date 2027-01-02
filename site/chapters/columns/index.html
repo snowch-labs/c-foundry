@@ -7,24 +7,24 @@
 <title>Chapter 38: Columns side by side · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/app-status.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manuals.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../shell/program-input.css?v=a1a5c98aa320">
-<link rel="stylesheet" href="../../c-foundry.css?v=a1a5c98aa320">
-<script src="../../theme.js?v=a1a5c98aa320"></script>
-<script type="module" src="../../app.mjs?v=a1a5c98aa320"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6476cb8cb654">
+<link rel="stylesheet" href="../../c-foundry.css?v=6476cb8cb654">
+<script src="../../theme.js?v=6476cb8cb654"></script>
+<script type="module" src="../../app.mjs?v=6476cb8cb654"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
 <h1>Chapter 38: Columns side by side</h1>
 <p class="lead">Keep each column of your table together in memory, so that one instruction reads several values.</p>
 <ol class="lessons">
-<li id="lesson-1" data-moved data-lesson="columns-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">38.1</span> <span class="what"><span class="name">Ages far apart</span> <span class="objective">See what one load gets from a table that lies in memory row by row.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-2" data-moved data-lesson="columns-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">38.2</span> <span class="what"><span class="name">One array for each column</span> <span class="objective">Store a table column by column, load four ages at once, and find a whole row again by its place.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-1" data-moved data-lesson="columns-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">38.1</span> <span class="what"><span class="name">Ages far apart (SSE2)</span> <span class="objective">See what one load gets from a table that lies in memory row by row.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="columns-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">38.2</span> <span class="what"><span class="name">One array for each column (SSE2)</span> <span class="objective">Store a table column by column, load four ages at once, and find a whole row again by its place.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-3" data-moved data-lesson="columns-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">38.3</span> <span class="what"><span class="name">Copy the columns out</span> <span class="objective">Copy a column out of the pages once, and answer several questions from the copy.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-4" data-moved data-lesson="columns-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">38.4</span> <span class="what"><span class="name">When the copy is old</span> <span class="objective">Notice that the table has changed since the copy was made, and make the copy again only then.</span></span><span class="state" data-state></span></a></li>
 <li id="lesson-5" data-moved data-lesson="columns-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">38.5</span> <span class="what"><span class="name">Keep the old copy while the new one is made</span> <span class="objective">Make a new copy beside the old one, so that a question that has begun can end with the copy that it began with.</span></span><span class="state" data-state></span></a></li>
