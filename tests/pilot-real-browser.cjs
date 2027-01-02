@@ -133,7 +133,8 @@ const PART = process.env.PART || 'all';
       const given = await page.evaluate(async () => new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html')
         .querySelector('article [data-step-output]')?.textContent ?? null);
       if (given === null) return;
-      const printed = said.replace(/^(?:Compiler|TinyCC) errors:\n/, '').replace(/^(?:Compiler|TinyCC) warnings:\n[\s\S]*?\n\n/, '').trimEnd();
+      // A failed build shows the last output above its messages, as "Earlier output:".
+      const printed = said.replace(/^[\s\S]*?(?:Compiler|TinyCC) errors:\n/, '').replace(/^(?:Compiler|TinyCC) warnings:\n[\s\S]*?\n\n/, '').trimEnd();
       const lines = text => text.trimEnd().split('\n').map(line => line.trimEnd());
       const pattern = line => new RegExp('^' + line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/XXXXXX/g, '[A-Za-z0-9]{6}') + '$');
       assert.ok(lines(given).length === lines(printed).length && lines(given).every((line, index) => pattern(line).test(lines(printed)[index])),

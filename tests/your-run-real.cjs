@@ -54,7 +54,8 @@ async function main() {
       await page.reload();
       await page.waitForSelector('.step-title button');
     };
-    const printed = said => said.replace(/^Compiler errors:\n/, '').trimEnd();
+    // A failed build shows the last output above its messages, as "Earlier output:".
+    const printed = said => said.replace(/^[\s\S]*?Compiler errors:\n/, '').trimEnd();
 
     // Lesson 1.1. Before any run the block is as the page came.
     await go('first-program/lesson-1');
