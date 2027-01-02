@@ -22,6 +22,10 @@ const WAIT = {timeout: 600_000};
 const steps = JSON.parse(fs.readFileSync(path.join(__dirname, 'fix-steps.json'), 'utf8')).lessons;
 const gdb = fs.readFileSync(path.join(__dirname, '../site/gdb.mjs'), 'utf8');
 const DOWNLOAD = /GDB_DOWNLOAD = '([^']+)'/.exec(gdb)[1];
+// A quoted value stands whole: mins=20 does not quote mins=2, and 0x000055... does not quote 0x0.
+const quotes = (text, value) => new RegExp('(?<!\\w)' + value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)').test(text);
+// A hint's statement about where GDB stops. FIX_SHOWS holds GDB to it.
+const HINT_SAYS = {'find-faults-6': 'the watchpoint stops in start right after line 5'};
 // The values that each fix-step hint quotes. Each must be in the hint and in GDB's live output.
 const HINT_QUOTES = {
   'find-faults-3': ['hours=30', 'mins=2', '1800'],
@@ -146,9 +150,10 @@ async function main() {
       for (const shows of FIX_SHOWS[id]) assert.match(session, shows, id);
       const hint = await page.locator('template[data-hint-general]').evaluate(node => node.content.textContent);
       for (const quote of HINT_QUOTES[id] ?? []) {
-        assert.ok(hint.includes(quote), id + ' hint: ' + quote);
-        assert.ok(session.includes(quote), id + ' GDB: ' + quote);
+        assert.ok(quotes(hint, quote), id + ' hint: ' + quote);
+        assert.ok(quotes(session, quote), id + ' GDB: ' + quote);
       }
+      if (HINT_SAYS[id]) assert.ok(hint.includes(HINT_SAYS[id]), id + ' hint: ' + HINT_SAYS[id]);
       assert.equal(await tries(), triesBefore, id + ': Run in GDB counted as a try');
       // Each command was typed at a prompt, and GDB answered it.
       for (const command of fixCommands) assert.ok(session.includes('(gdb) ' + command + '\n'), id + ': ' + command);
