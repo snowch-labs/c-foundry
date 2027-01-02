@@ -7,16 +7,16 @@
 <title>1.4 Reading compiler errors · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../c-foundry.css?v=66c17b38bbc3">
-<script src="../../../theme.js?v=66c17b38bbc3"></script>
-<script type="module" src="../../../app.mjs?v=66c17b38bbc3"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../c-foundry.css?v=a1a5c98aa320">
+<script src="../../../theme.js?v=a1a5c98aa320"></script>
+<script type="module" src="../../../app.mjs?v=a1a5c98aa320"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 1: Your first C program</a> <span>Lesson 4 of 5</span></p>
@@ -88,15 +88,15 @@ Bye</code></span></label>
 <div class="lesson-explain" data-explain>
 <p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. After the location comes the word error or warning, then the message. Below the message, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
 <pre class="code-block"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
-<p>Without the semicolon on line 5, GCC prints the message below. The first line names <code>main</code> because the message is about that part of the program, called a function.</p>
-<pre class="code-block"><code>main.c: In function 'main':
+<p data-changed="You changed the example. Without the semicolon on line 5, GCC prints this message:">Without the semicolon on line 5, GCC prints this message:</p>
+<pre class="code-block" data-step-output><code>main.c: In function 'main':
 main.c:5:20: error: expected ';' before 'return'
     5 |     printf("Bye\n")
       |                    ^
       |                    ;
     6 |     return 0;
       |     ~~~~~~</code></pre>
-<p>The location 5:20 means line 5, column 20: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 6, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests.</p>
+<p>The first line names <code>main</code> because the message is about that part of the program, called a function. The location 5:20 means line 5, column 20: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 6, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests.</p>
 <p>One mistake can cause several messages. GCC tries to carry on after the first problem, and the later messages often follow from that problem. Fix the first problem and build again before you read the later messages.</p>
 <p>A warning does not stop the build: GCC still makes a program, and this page runs the program and shows the warnings at the top of Output. An error stops the build.</p>
 <h3>Watch for</h3>

@@ -126,6 +126,22 @@ const PART = process.env.PART || 'all';
       }
     };
     const boots = () => page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join());
+    // Step 3's block as the page came, whole, must be what the example printed in the guest. After the run the
+    // block holds that run's own output (pilot.mjs, showYours). XXXXXX stands for the six characters of a
+    // file name that change at each build (Lesson 14.3).
+    const stepThree = async (id, said) => {
+      const given = await page.evaluate(async () => new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html')
+        .querySelector('article [data-step-output]')?.textContent ?? null);
+      if (given === null) return;
+      // A failed build shows the last output above its messages, as "Earlier output:".
+      const printed = said.replace(/^[\s\S]*?(?:Compiler|TinyCC) errors:\n/, '').replace(/^(?:Compiler|TinyCC) warnings:\n[\s\S]*?\n\n/, '').trimEnd();
+      const lines = text => text.trimEnd().split('\n').map(line => line.trimEnd());
+      const pattern = line => new RegExp('^' + line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/XXXXXX/g, '[A-Za-z0-9]{6}') + '$');
+      assert.ok(lines(given).length === lines(printed).length && lines(given).every((line, index) => pattern(line).test(lines(printed)[index])),
+        `${id}: step 3 shows\n${given}\nbut the example printed\n${printed}`);
+      assert.deepEqual(await page.$eval(`#${id} [data-step-output]`, node => ({text: node.textContent, shows: node.dataset.shows})),
+        {text: printed, shows: 'your-run'}, id);
+    };
     // What only one chapter has, apart from its Try it edits. A new chapter needs its own entry.
     // Each lesson's example prints what tests/fix-steps.json says.
     const starters = async () => {
@@ -138,12 +154,14 @@ const PART = process.env.PART || 'all';
         if (step.starterBuildFails) {
           await build(id, 'The build failed, as this lesson planned.');
           assert.ok((await output(id)).includes(step.starterBuildFails), id);
+          await stepThree(id, await output(id));
           continue;
         }
         await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + (step.starterStatus > 128 ? ':' : '.') : 'Built and ran');
         const said = await output(id);
         // The programs of lessons 7.8 and 8.7 build with a warning, which stands above the program's output.
         assert.ok(step.starterWarns ? said.includes(step.starterWarns) && said.endsWith('\n\n' + (step.starterError || step.starter)) : said === (step.starterError || step.starter), id + ': ' + said);
+        await stepThree(id, said);
       }
     };
     const chapters = {
@@ -191,6 +209,7 @@ const PART = process.env.PART || 'all';
           await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + ':' : 'Built and ran');
           const said = await output(id);
           assert.ok(said === (step.starterError ?? step.starter), id + ': ' + said);
+          await stepThree(id, said);
         }
         // Lesson 4.1's faulty program builds, and its warning names the line that does nothing.
         await open('lesson-1', 'functions');

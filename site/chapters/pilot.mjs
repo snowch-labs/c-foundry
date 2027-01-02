@@ -25,6 +25,14 @@ const EXPECTED = 'the expected output';
 const PLANNED = 'The build failed, as this lesson planned. Step 2 says why.';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update the output.';
 const asText = value => typeof value === 'string' ? value : '';
+// Step 3 after a run of a changed example: the block holds the output of the program as given.
+const CHANGED = 'You changed the example. The given program prints:';
+// A short mark of a text (FNV-1a), so that a record can say which example it speaks of.
+const digest = text => {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193);
+  return (hash >>> 0).toString(16).padStart(8, '0');
+};
 // Each lesson's last successful build, with the Linux that made it. While that
 // Linux runs, a learner who comes back to the lesson finds its output current.
 const builds = new Map();
@@ -257,6 +265,9 @@ export function mount(main, {runner, environment, built}) {
     opened: false,
     // When Try again last asked the question again, on the page's clock.
     asked: -Infinity,
+    // What step 3 shows in place of its block as given, and the block as given (showYours).
+    yours: null,
+    given: null,
   }));
   for (const lesson of lessons) lesson.task ??= lesson.project;
   // A lesson whose programs have several files (data-files) shows one tab for each file.
@@ -344,7 +355,7 @@ export function mount(main, {runner, environment, built}) {
     if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined, ...lesson.project?.record()};
     keepDraft(lesson);
     return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, choice:lesson.choice, marked:lesson.marked,
-      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,
+      opened:lesson.opened, output:lesson.saved, yours:lesson.yours ?? undefined, done:lesson.done, started:lesson.started,
       tries:lesson.tries || undefined, questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};
   }
 
@@ -407,7 +418,7 @@ export function mount(main, {runner, environment, built}) {
     const code = typeof saved?.code === 'string' && !form?.oldStarters.includes(saved.code) ? saved.code : given;
     if (!form) return {code};
     const fix = typeof saved?.fix === 'string' && saved.fixVersion === form.fix.version && saved.fix !== form.fix.faulty ? saved.fix : null;
-    return {code, fix, fixed: fix !== null && placeOf(saved).fixed,
+    return {code, fix, fixed: fix !== null && placeOf(saved).fixed, yours: JSON.stringify(yoursOf(lesson, saved?.yours)),
       ...saved?.questionVersion === form.question ? {choice: asText(saved?.choice), marked: saved?.marked === true} : {choice: '', marked: false}};
   }
 
@@ -456,6 +467,10 @@ export function mount(main, {runner, environment, built}) {
     if (theirsIsNew('code')) {
       lesson.example = theirs.code;
       if (lesson.mode === 'example') lesson.code.value = theirs.code;
+    }
+    if (form && theirsIsNew('yours')) {
+      lesson.yours = yoursOf(lesson, now.yours);
+      showYours(lesson);
     }
     if (moved) {
       // The editor goes to another place on the page, and keeps the learner's cursor there.
@@ -602,8 +617,11 @@ export function mount(main, {runner, environment, built}) {
         kept(lesson, EDITS);
         return;
       }
-      if (lesson.form) restoreForm(lesson, draft);
-      else if (typeof draft.code === 'string') lesson.code.value = draft.code;
+      if (lesson.form) {
+        restoreForm(lesson, draft);
+        lesson.yours = yoursOf(lesson, draft.yours);
+        showYours(lesson);
+      } else if (typeof draft.code === 'string') lesson.code.value = draft.code;
       lesson.done = draft.done === true;
       lesson.tries = triesOf(draft);
       if (lesson.project) atStep(lesson, draft);
@@ -1063,7 +1081,8 @@ export function mount(main, {runner, environment, built}) {
     if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message + (typedCheck(lesson, mode) && turn.state === 'stop' ? ' To check your ' + (lesson.task ? 'program' : 'fix') + ', let the program end.' : ''));
     lesson.status.textContent = message;
     if (typedCheck(lesson, mode)) checkInputs(lesson, session, turn);
-    else afterRun(lesson, mode, text, {compile: session.compile, run: {status: turn.status, out: turn.out, err: ''}});
+    else afterRun(lesson, mode, text, {compile: session.compile, run: {status: turn.status, out: turn.out, err: ''},
+      parts: lesson.input.parts.map(part => [part.kind === 'in' ? 'in' : 'out', part.text])});
   }
   // Type a line, end the input, or stop the program.
   function act(lesson, action, line) {
@@ -1433,6 +1452,71 @@ export function mount(main, {runner, environment, built}) {
     save(lesson);
   }
 
+  // Step 3 shows what the example prints, in a block (data-step-output) that the tests hold
+  // equal to a live run. Once the learner has run the example as given, the block holds the
+  // output of that run instead. After a run of a changed example it holds the given output
+  // again, and the line above it says so. Before any run it is as the page came, which is
+  // also what a page without scripts and a printed page show. The record keeps which (yours),
+  // so a reload shows the same. A program that asks for input, or GDB, fills the block only
+  // when the learner typed the lines that the block shows. (CDG-203, issue #192.)
+  function outputPlace(lesson) {
+    const block = lesson.stepped ? lesson.form?.explain?.querySelector('[data-step-output]') : null;
+    if (!block) return null;
+    if (!lesson.given) {
+      const lead = block.previousElementSibling?.matches('p') ? block.previousElementSibling : null, into = block.querySelector('code') ?? block;
+      const debug = lesson.article.dataset.debugger !== undefined;
+      lesson.given = {block, lead, into, nodes: [...into.childNodes].map(node => node.cloneNode(true)),
+        words: lead ? [...lead.childNodes].map(node => node.cloneNode(true)) : [],
+        typed: debug ? asText(lesson.article.dataset.lines).split(', then ') : [...into.querySelectorAll('.program-typed')].map(node => node.textContent)};
+    }
+    return lesson.given;
+  }
+  function showYours(lesson) {
+    const place = outputPlace(lesson);
+    if (!place) return;
+    const {block, lead, into} = place, {parts, changed} = lesson.yours ?? {}, was = block.dataset.shows;
+    const typed = text => Object.assign(document.createElement('b'), {className: 'program-typed', textContent: text});
+    into.replaceChildren(...parts ? parts.flatMap(([kind, text]) => kind !== 'in' ? [text] : text.endsWith('\n') ? [typed(text.slice(0, -1)), '\n'] : [typed(text)]) :
+      place.nodes.map(node => node.cloneNode(true)));
+    lead?.replaceChildren(...changed ? [lead.dataset.changed ?? CHANGED] : place.words.map(node => node.cloneNode(true)));
+    // As the page came, the block has no mark: a page seen again is the same as on a first visit.
+    if (parts || changed) block.dataset.shows = parts ? 'your-run' : 'given-changed';
+    else delete block.dataset.shows;
+    // The page measures the block as it came when it is laid out (resized). Other text can be wider.
+    if (parts || changed || was) overflow(block);
+  }
+  // What a record says of step 3. Text only: a file changed by hand can bring anything. A
+  // record about another example, from before the lesson changed, says nothing.
+  function yoursOf(lesson, value) {
+    if (!value || typeof value !== 'object' || value.of !== digest(lesson.code.defaultValue)) return null;
+    if (value.changed === true) return {of: value.of, changed: true};
+    const fine = Array.isArray(value.parts) && value.parts.length > 0 && value.parts.every(part =>
+      Array.isArray(part) && part.length === 2 && (part[0] === 'in' || part[0] === 'out') && typeof part[1] === 'string');
+    return fine ? {of: value.of, parts: value.parts} : null;
+  }
+  // After a run of the example that ended. parts: the transcript of a program that asked for input.
+  function yourRun(lesson, text, {compile, run, parts: transcript}) {
+    const place = outputPlace(lesson);
+    if (!place || !compile || compile.expired || compile.status === 124 || compilerLimitReached(compile.err ?? '') ||
+        run && (run.expired || run.status === 124)) return;
+    const given = lesson.code.defaultValue, of = digest(given);
+    if (text !== given) lesson.yours = {of, changed: true};
+    else {
+      // What the compiler or the program wrote. Compiler warnings stand in Output, not in step 3.
+      const note = lesson.warnings ? (lesson.tinycc ? 'TinyCC warnings:\n' : 'Compiler warnings:\n') + lesson.warnings + '\n\n' : '';
+      let parts = compile.status ? [['out', asText(compile.err)]] : transcript ? transcript.map(part => [...part]) :
+        [['out', programOutput({warnings: ''}, run ?? {out: '', err: ''}) || '(no output)']];
+      if (note && parts[0]?.[0] === 'out' && parts[0][1].startsWith(note)) parts[0][1] = parts[0][1].slice(note.length);
+      parts = parts.filter(([, words]) => words);
+      if (parts.length) parts.at(-1)[1] = parts.at(-1)[1].trimEnd();
+      const typed = parts.filter(([kind]) => kind === 'in').map(([, line]) => line.replace(/\n$/, ''));
+      const length = parts.reduce((sum, [, words]) => sum + words.length, 0);
+      lesson.yours = parts.length && length <= 20_000 && JSON.stringify(typed) === JSON.stringify(place.typed) ? {of, parts} : null;
+    }
+    showYours(lesson);
+    save(lesson);
+  }
+
   function renderFix(lesson) {
     const {form} = lesson;
     // In steps nothing is locked, and the step itself loads the faulty program.
@@ -1598,6 +1682,7 @@ export function mount(main, {runner, environment, built}) {
     const {form} = lesson;
     const compile = reply.compile;
     if (mode === 'example') {
+      yourRun(lesson, text, reply);
       if (lesson.marked || !compile || compile.expired || compile.status === 124 || compilerLimitReached(compile.err ?? '')) return;
       // The prediction is about the program as given.
       if (text !== lesson.code.defaultValue) {
@@ -1802,6 +1887,9 @@ export function mount(main, {runner, environment, built}) {
     switchTo(lesson, 'example', given, 'Your guess is cleared. Guess again, then choose Build and run.');
     renderPredict(lesson);
     fold(form.explain, false);
+    // Step 3 shows the answer, so it is as given again.
+    lesson.yours = null;
+    showYours(lesson);
     if (lesson.steps) {
       delete lesson.parked.example;
       lesson.steps.ask();
@@ -1833,7 +1921,9 @@ export function mount(main, {runner, environment, built}) {
     show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
     lesson.parked = {};
     lesson.place = placeOf(null);
+    lesson.yours = null;
     if (lesson.form) {
+      showYours(lesson);
       clearFixResult(lesson);
       if (lesson.form.announce) lesson.form.announce.textContent = '';
       fold(lesson.form.explain, true);
@@ -1989,6 +2079,8 @@ export function mount(main, {runner, environment, built}) {
       lesson.gdb.addEventListener('click', () => request(lesson, true));
     }
     if (lesson.project) atStep(lesson, null);
+    // Step 3's block as the page came, before anything changes it.
+    outputPlace(lesson);
     restore(lesson);
     controls(lesson);
     position(lesson);

@@ -115,6 +115,9 @@ async function main() {
       if (process.env.DUMP) fs.writeFileSync(path.join(process.env.DUMP, id + '.txt'), await page.textContent('[data-output]'));
       // GDB's own words, in order, as What happened shows them.
       assert.equal(lines(await page.textContent('[data-output]')), lines(expected), id);
+      // Step 3 now shows this session, not the one that the page came with (pilot.mjs, showYours).
+      assert.deepEqual(await page.$eval('[data-step=why] [data-step-output]', node => ({text: node.textContent, shows: node.dataset.shows})),
+        {text: (await page.textContent('[data-output]')).trimEnd(), shows: 'your-run'}, id);
       const record = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), 'c-foundry:pilot:' + id);
       assert.equal(record.marked, true, id);
       // In the fix step, the program to fix runs in GDB with the commands that the goal names.

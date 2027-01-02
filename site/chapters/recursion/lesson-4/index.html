@@ -7,16 +7,16 @@
 <title>18.4 How deep the calls go · Chapter 18 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=66c17b38bbc3">
-<link rel="stylesheet" href="../../../c-foundry.css?v=66c17b38bbc3">
-<script src="../../../theme.js?v=66c17b38bbc3"></script>
-<script type="module" src="../../../app.mjs?v=66c17b38bbc3"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=a1a5c98aa320">
+<link rel="stylesheet" href="../../../c-foundry.css?v=a1a5c98aa320">
+<script src="../../../theme.js?v=a1a5c98aa320"></script>
+<script type="module" src="../../../app.mjs?v=a1a5c98aa320"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 18: Recursion</a> <span>Lesson 4 of 6</span></p>
@@ -99,7 +99,7 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>The program prints no number. It stops with this message:</p>
+<p data-changed="You changed the example. The given program prints no number. It stops with this message:">The program prints no number. It stops with this message:</p>
 <pre class="output has-output" data-step-output>Segmentation fault</pre>
 <figure class="lesson-figure">
 <svg viewBox="0 0 300 240" role="img" aria-label="The stack, drawn as a tall box, is full of open calls of sum: from main at the bottom, then n 10000000, n 9999999, n 9999998, and many more up to the top. Beside it, the next call of sum has no room."><text class="fig-under" x="96" y="16" text-anchor="middle">the stack is full</text><rect class="fig-frame" x="6" y="24" width="180" height="210" rx="8"/><rect class="fig-box is-hot" x="14" y="32" width="164" height="27" rx="3"/><text class="fig-name" x="22" y="51" text-anchor="start">sum n = …</text><text class="fig-name" x="96" y="85" text-anchor="middle">…</text><rect class="fig-box" x="14" y="98" width="164" height="27" rx="3"/><text class="fig-name" x="22" y="117" text-anchor="start">sum n = 9999998</text><rect class="fig-box" x="14" y="131" width="164" height="27" rx="3"/><text class="fig-name" x="22" y="150" text-anchor="start">sum n = 9999999</text><rect class="fig-box" x="14" y="164" width="164" height="27" rx="3"/><text class="fig-name" x="22" y="183" text-anchor="start">sum n = 10000000</text><rect class="fig-box" x="14" y="197" width="164" height="27" rx="3"/><text class="fig-name" x="22" y="216" text-anchor="start">main</text><rect class="fig-box" x="196" y="32" width="98" height="27" rx="3" stroke-dasharray="5 5"/><text class="fig-name" x="206" y="51" text-anchor="start">sum</text><text class="fig-under" x="245" y="84" text-anchor="middle">no room for</text><text class="fig-under" x="245" y="104" text-anchor="middle">the next call</text></svg>

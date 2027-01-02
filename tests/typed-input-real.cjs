@@ -115,6 +115,11 @@ async function main() {
       assert.deepEqual(await main(), ['Build and run']);
       const named = await page.getAttribute('article[data-lesson]', 'data-lines');
       assert.equal(named !== null, example[0].lines.length > 1);
+      // Step 3's block as the page came, and the lines that it shows as typed.
+      const given = await page.evaluate(async () => {
+        const node = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html').querySelector('article [data-step-output]');
+        return node && {text: node.textContent, typed: [...node.querySelectorAll('.program-typed')].map(part => part.textContent)};
+      });
       for (const {lines, out} of example) {
         await page.click('[data-build]');
         for (const line of lines) {
@@ -130,6 +135,9 @@ async function main() {
         const shown = await page.evaluate(() => [...document.querySelector('[data-output]').childNodes]
           .map(node => node.nodeType === 3 ? node.data : '').join(''));
         assert.equal(shown, out, lines.join());
+        // Step 3 shows this run when it typed the lines that the block speaks of, and the block as given after other lines.
+        if (given) assert.deepEqual(await page.$eval('[data-step-output]', node => ({text: node.textContent, shows: node.dataset.shows ?? ''})),
+          JSON.stringify(lines) === JSON.stringify(given.typed) ? {text: (await text('[data-output]')).trimEnd(), shows: 'your-run'} : {text: given.text, shows: ''}, lines.join());
       }
       await rest();
       assert.deepEqual(await main(), ['Next: what happened']);

@@ -81,6 +81,8 @@ SHARED = {
     'linux': [
         [check('pilot-real-browser', PART='shared'), check('runtime-browser', '$RUNTIME_ROOT')],
         [check('project-browser')],
+        # Step 3 from the learner's own run, in Lessons 1.1, 1.4 and 14.3.
+        [check('your-run-real')],
         [check('high-scores-browser')],
         [check('list-in-order-browser')],
         [check('list-that-is-fast-browser')],
